@@ -20,7 +20,7 @@ final class FloatingBotPanel: NSPanel {
 
     init(contentView: NSView) {
         super.init(
-            contentRect: NSRect(x: 0, y: 0, width: 304, height: 230),
+            contentRect: NSRect(x: 0, y: 0, width: 284, height: 176),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: false
@@ -46,6 +46,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var viewModel: HwaekViewModel!
     private var globalClickMonitor: Any?
     private var hasUserDraggedPanel = false
+    private var isProgrammaticMove = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -235,7 +236,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             queue: .main
         ) { [weak self] _ in
             Task { @MainActor in
-                if self?.panel.isVisible == true {
+                if self?.panel.isVisible == true && self?.isProgrammaticMove == false {
                     self?.hasUserDraggedPanel = true
                 }
             }
@@ -248,33 +249,41 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         } else {
             viewModel.randomizeGreetingPose()
             viewModel.refreshAll()
+            // Re-anchor snugly right under the menu bar icon unless pinned elsewhere
+            if !viewModel.isPinned {
+                hasUserDraggedPanel = false
+            }
             showBot(anchorToStatusItem: !hasUserDraggedPanel)
         }
     }
 
     private func showBot(anchorToStatusItem: Bool) {
+        hostingView.layoutSubtreeIfNeeded()
         let fitting = hostingView.fittingSize
-        let width = max(304, fitting.width)
-        let height = max(114, fitting.height)
+        let width = max(284, fitting.width)
+        let height = max(168, fitting.height)
 
         var origin: NSPoint
         if anchorToStatusItem, let button = statusItem.button, let btnWin = button.window {
             let btnFrame = btnWin.frame
             let screen = btnWin.screen ?? NSScreen.main ?? NSScreen.screens.first!
             let visible = screen.visibleFrame
+            // Anchor directly beneath the menu bar icon with a crisp 24pt gap — close & clear!
             var x = btnFrame.midX - width / 2.0
             x = min(max(visible.minX + 10, x), visible.maxX - width - 10)
-            let y = visible.maxY - height - 6
+            let y = visible.maxY - height - 24
             origin = NSPoint(x: x, y: y)
         } else {
             origin = panel.frame.origin
             if origin == .zero, let screen = NSScreen.main {
                 let visible = screen.visibleFrame
-                origin = NSPoint(x: visible.maxX - width - 20, y: visible.maxY - height - 12)
+                origin = NSPoint(x: visible.maxX - width - 20, y: visible.maxY - height - 24)
             }
         }
 
+        isProgrammaticMove = true
         panel.setFrame(NSRect(origin: origin, size: NSSize(width: width, height: height)), display: true)
+        isProgrammaticMove = false
         panel.alphaValue = 0.0
         panel.orderFrontRegardless()
         panel.makeKey()
@@ -295,9 +304,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func resizePanelKeepingTopCenterAnchored() {
         guard panel.isVisible else { return }
+        hostingView.layoutSubtreeIfNeeded()
         let fitting = hostingView.fittingSize
-        let newW = max(304, fitting.width)
-        let newH = max(114, fitting.height)
+        let newW = max(284, fitting.width)
+        let newH = max(168, fitting.height)
         let oldFrame = panel.frame
         let topY = oldFrame.maxY
         let midX = oldFrame.midX
@@ -308,11 +318,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let newY = max(screen.minY + 12, topY - newH)
         let newFrame = NSRect(x: newX, y: newY, width: newW, height: newH)
 
-        NSAnimationContext.runAnimationGroup { ctx in
+        isProgrammaticMove = true
+        NSAnimationContext.runAnimationGroup({ ctx in
             ctx.duration = 0.24
             ctx.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
             panel.animator().setFrame(newFrame, display: true)
-        }
+        }, completionHandler: { [weak self] in
+            Task { @MainActor in
+                self?.isProgrammaticMove = false
+            }
+        })
     }
 
     private func hideBot() {

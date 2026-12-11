@@ -12,11 +12,11 @@ struct FloatingBotView: View {
     }
 
     private var panelWidth: CGFloat {
-        isExpanded ? 400 : 388
+        isExpanded ? 374 : 284
     }
 
     private var cardWidth: CGFloat {
-        isExpanded ? 346 : 334
+        isExpanded ? 346 : 256
     }
 
     private var currentMood: BotMood {
@@ -72,7 +72,7 @@ struct FloatingBotView: View {
             VStack(spacing: 0) {
                 NativeGumSliderView(
                     width: cardWidth - 14,
-                    height: 76,
+                    height: 152,
                     language: vm.language,
                     mascotImageName: currentMood.imageName,
                     headline: headlineText,
@@ -96,9 +96,9 @@ struct FloatingBotView: View {
                         vm.toggleDrawer()
                     }
                 )
-                .frame(width: cardWidth - 14, height: 76)
+                .frame(width: cardWidth - 14, height: 152)
                 .padding(.horizontal, 7)
-                .padding(.vertical, 5)
+                .padding(.vertical, 4)
 
                 // Inline 1-Click Undo Strip
                 if let undo = vm.latestUndo {
@@ -177,7 +177,7 @@ struct FloatingBotView: View {
                         vm.onDismissRequested?()
                     }
                 }
-                .offset(x: -6, y: -22)
+                .offset(x: -6, y: isExpanded ? 10 : 4)
                 .opacity(vm.isHoveringBot || vm.isPinned ? 0.85 : 0.0)
                 .animation(.easeInOut(duration: 0.16), value: vm.isHoveringBot)
             }
@@ -188,9 +188,9 @@ struct FloatingBotView: View {
                 handleFileDrop(providers: providers)
             }
         }
-        .padding(.top, 38)
-        .padding(.bottom, 38)
-        .padding(.horizontal, 26)
+        .padding(.top, 12)
+        .padding(.bottom, 14)
+        .padding(.horizontal, 14)
         .frame(width: panelWidth)
         .background(Color.clear)
         .animation(.spring(response: 0.32, dampingFraction: 0.84), value: isExpanded)

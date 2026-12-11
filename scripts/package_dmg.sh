@@ -5,7 +5,7 @@ ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD_DIR="$ROOT_DIR/build"
 APP_BUNDLE="$BUILD_DIR/HWAEK.app"
 DMG_STAGE="$BUILD_DIR/dmg_stage"
-DMG_OUT="$BUILD_DIR/hwa-EK-1.0.0.dmg"
+DMG_OUT="$BUILD_DIR/hwa-EK-1.1.0.dmg"
 
 if [ ! -d "$APP_BUNDLE" ]; then
     "$ROOT_DIR/scripts/build_app.sh"

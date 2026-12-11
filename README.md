@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/hwaek_clean.png" width="148" alt="hwa-EK! Mascot" />
+  <img src="docs/assets/hwaek_clean.png" width="136" alt="hwa-EK! Mascot" />
 </p>
 
 <h1 align="center">hwa-EK! (홱!)</h1>
@@ -10,29 +10,61 @@
 </p>
 
 <p align="center">
+  <img src="https://img.shields.io/badge/Release-v1.1.0-FF4484?style=flat-square" alt="v1.1.0" />
   <img src="https://img.shields.io/badge/macOS-14%2B%20Apple%20Silicon-111111?style=flat-square&logo=apple" alt="macOS 14+" />
-  <img src="https://img.shields.io/badge/Pure%20Swift-AppKit%20%2B%20CoreAnimation-FF4484?style=flat-square&logo=swift&logoColor=white" alt="Pure Swift" />
-  <img src="https://img.shields.io/badge/Size-~10MB%20(8.8MB%20DMG)-16C993?style=flat-square" alt="10MB" />
+  <img src="https://img.shields.io/badge/Pure%20Swift-AppKit%20%2B%20CoreAnimation-FF6B4A?style=flat-square&logo=swift&logoColor=white" alt="Pure Swift" />
+  <img src="https://img.shields.io/badge/Size-~10MB%20(DMG)-16C993?style=flat-square" alt="10MB" />
   <img src="https://img.shields.io/badge/Safety-12%2F12%20Verified%20%C2%B7%20AlDente%20Safe-F59C2E?style=flat-square" alt="Safety Verified" />
   <img src="https://img.shields.io/badge/License-MIT%20(Free%20Forever)-3B82F6?style=flat-square" alt="MIT License" />
 </p>
 
 <p align="center">
   <a href="https://sunnyim228.github.io/hwa-ek/"><strong>🌐 브라우저에서 바로 당겨보기 (라이브 랜딩페이지)</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/sunnyim228/hwa-ek/releases/latest"><strong>📦 무료 다운로드 (.dmg · 8.8MB)</strong></a>
+  <a href="https://github.com/sunnyim228/hwa-ek/releases/latest"><strong>📦 무료 다운로드 v1.1.0 (.dmg)</strong></a>
+</p>
+
+<p align="center">
+  <img src="docs/assets/hwaek_demo.gif" width="760" alt="hwa-EK! v1.1.0 10시·2시·6시 360° 껌 늘리기 데모 GIF" />
 </p>
 
 ---
 
-## ✨ 한눈에 보는 `hwa-EK!` (3방향 글로시 풍선껌 햇님이)
+## 📸 한눈에 보는 앱 화면 (Screenshots)
 
-복잡한 설정창이나 무거운 대시보드 대신, 메뉴바에 **칸 없이 자유롭게 떠 있는 햇님이**를 잡고 방향만 살짝 꺾어 당기세요!
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/assets/screenshot_clock.png" alt="10시·2시·6시 360도 자유 풍선껌 늘리기" /><br/>
+      <strong>10시 · 2시 · 6시 360° 자유 풍선껌 늘리기</strong><br/>
+      <sub>메뉴바 아래 햇님이를 잡고 어느 방향으로든 쭈욱— 유연하게 당기면<br/>광택 껌이 휘어지며 3가지 청소를 즉시 실행해요.</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/assets/screenshot_drawer.png" alt="오픈에어 기본 모드와 밀키 유리 세부 정리 서랍" /><br/>
+      <strong>오픈에어 기본 모드 & 밀키 유리 세부 정리</strong><br/>
+      <sub>평소엔 칸·테두리 ZERO로 귀엽게 떠 있다가,<br/><code>∨</code>를 누르면 큰 파일 · 무거운 앱 미리보기 카드가 펼쳐져요.</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 🆕 v1.1.0 업데이트 하이라이트
+
+- **중앙 햇님이 허브 + 10시 · 2시 · 6시 Y자 시계 다이얼**: 메뉴바 아이콘 바로 아래에 햇님이가 정중앙으로 뜨고, 3방향 타겟이 메뉴바와 겹치지 않도록 완벽한 120° 대칭(`10시 ↖ 바탕화면` · `6시 ↓ 한방 청소` · `2시 ↗ 느림 해결`)으로 배치되었습니다.
+- **360° 유연한 오픈에어 2D 탄성 물리**: 일직선 레일 제한을 없애고 클릭 통과(click-through) 투명 오버레이 위에서 `tanh` 고무 탄성 + 실시간 휘어짐(whip) 물리로 사방 어디든 자유롭게 쭈욱— 늘리고 휘두를 수 있습니다.
+- **메뉴바 여백 & 자동 재정렬 개선**: 메뉴바 아래 어색한 빈 공간을 없애고, 창 크기 전환 시 위치가 틀어지던 버그를 수정했습니다.
+
+---
+
+## ✨ 10시 · 2시 · 6시, 햇님이 하나로 끝나는 3방향 청소
+
+복잡한 설정창이나 무거운 대시보드 대신, 메뉴바 아래 **칸 없이 자유롭게 떠 있는 햇님이**를 잡고 원하는 시계 방향으로 쭈욱— 늘렸다가 놓으세요!
 
 | 당기는 방향 | 기능 | 무엇을 해주나요? |
 | :--- | :--- | :--- |
-| **↗ 위쪽 대각선** (민트-스카이) | **바탕화면 1초 정리** (`Desktop Tidy`) | 흩어진 바탕화면 파일만 오늘 날짜 폴더(`~/Desktop/홱 정리함/YYYY-MM-DD`)로 1초 컷! 기존 폴더·앱은 절대 안 건드리고 원클릭 원위치 가능 |
-| **→ 가운데 직진** (딸기핑크) | **한방 청소** (`Quick Clean`) | Chrome·Arc·Firefox·Slack·Notion·VS Code·Cursor·카카오톡·Adobe·Xcode·Homebrew 등 재생성 가능한 캐시 + `.dmg` + 중복 사본 + 7일 지난 캡쳐를 한 번에 정리 |
-| **↘ 아래쪽 대각선** (바이올렛-골드) | **느림 해결** (`Speed Up`) | 숨겨둔(`⌘H`) 무거운 앱을 안전 종료하거나 `무거운 앱` 목록을 바로 열어 버벅임을 즉시 해결 |
+| **↖ 10시 방향** (민트-스카이) | **바탕화면 1초 정리** (`Desktop Tidy`) | 흩어진 바탕화면 파일만 오늘 날짜 폴더(`~/Desktop/홱 정리함/YYYY-MM-DD`)로 1초 컷! 기존 폴더·앱은 절대 안 건드리고 원클릭 원위치 가능 |
+| **↓ 6시 방향** (딸기핑크) | **한방 청소** (`Quick Clean`) | Chrome·Arc·Firefox·Slack·Notion·VS Code·Cursor·카카오톡·Adobe·Xcode·Homebrew 등 재생성 가능한 캐시 + `.dmg` + 중복 사본 + 7일 지난 캡쳐를 한 번에 정리 |
+| **↗ 2시 방향** (바이올렛-골드) | **느림 해결** (`Speed Up`) | 숨겨둔(`⌘H`) 무거운 앱을 안전 종료하거나 `무거운 앱` 목록을 바로 열어 버벅임을 즉시 해결 |
 
 > 💡 **평소엔 칸·테두리 ZERO** — 햇님이가 화면 위에 자유롭게 떠 있다가, 아래 `∨`를 눌러 세부 목록을 펼칠 때만 글자가 또렷하게 읽히는 **밀키 프로스트 유리 카드**가 열립니다.
 
@@ -89,7 +121,7 @@
 ## 🚀 10초 설치 가이드
 
 ### 방법 1: `.dmg` 파일로 바로 설치 (추천)
-1. **[Releases](https://github.com/sunnyim228/hwa-ek/releases/latest)**에서 `hwa-EK-1.0.0.dmg` (8.8MB)를 내려받습니다.
+1. **[Releases](https://github.com/sunnyim228/hwa-ek/releases/latest)**에서 `hwa-EK-1.1.0.dmg`를 내려받습니다.
 2. **`HWAEK.app`** 을 **`Applications(응용 프로그램)`** 폴더로 드래그합니다.
 3. Spotlight(`⌘ + Space` → `HWAEK`)로 실행하면 상단 메뉴바에 **늘어나는 햇님이 아이콘**이 나타납니다.
 
@@ -123,7 +155,7 @@ swiftc -parse-as-library -target arm64-apple-macosx14.0 \
 
 ## 🌐 인터랙티브 제품 랜딩 페이지 (GitHub Pages)
 
-브라우저에서 직접 **3방향 글로시 햇님이 · 6종 표정 전환 · 한/영 전환**을 체험해 볼 수 있습니다:
+브라우저에서 직접 **10시 · 2시 · 6시 360° 햇님이 늘리기 · 6종 표정 전환 · 한/영 전환**을 체험해 볼 수 있습니다:
 👉 **[https://sunnyim228.github.io/hwa-ek/](https://sunnyim228.github.io/hwa-ek/)**
 
 ---

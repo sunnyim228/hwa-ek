@@ -118,53 +118,65 @@
     }
     .play-toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
 
-    /* Big 112px 햇님이 Pull Arena */
+    /* Big Centered 햇님이 10시·2시·6시 Y-Clock Pull Arena */
     .arena {
-      position: relative; height: 158px; display: flex; align-items: center;
-      margin: 4px 0 10px;
+      position: relative; height: 248px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; margin: 2px 0 8px;
     }
     .arena-halo {
-      position: absolute; left: 96px; right: 6px; top: 50%; transform: translateY(-50%);
-      height: 56px; border-radius: 999px; background: rgba(255, 255, 255, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.95); box-shadow: 0 8px 20px rgba(30, 22, 16, 0.05);
+      position: absolute; left: 50%; top: 148px; transform: translateX(-50%);
+      width: 238px; height: 50px; border-radius: 999px; background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.98); box-shadow: 0 8px 22px rgba(30, 22, 16, 0.06);
       transition: opacity 0.16s ease; pointer-events: none;
     }
     .arena-text {
-      position: relative; z-index: 2; margin-left: 118px; margin-right: 46px; text-align: left;
-      pointer-events: none; transition: opacity 0.14s ease;
+      position: absolute; left: 50%; top: 155px; transform: translateX(-50%);
+      width: 220px; z-index: 2; text-align: center; pointer-events: none; transition: opacity 0.14s ease;
     }
-    .arena-title { font-size: 16px; font-weight: 900; color: var(--ink); line-height: 1.2; }
-    .arena-sub { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .arena-title { font-size: 14.5px; font-weight: 900; color: var(--ink); line-height: 1.2; }
+    .arena-sub { font-size: 11px; font-weight: 700; color: var(--muted); }
     .dots-3 {
-      position: absolute; right: 20px; top: 50%; transform: translateY(-50%);
-      display: flex; flex-direction: column; gap: 4px; z-index: 2; pointer-events: none;
-      transition: opacity 0.15s ease;
+      position: absolute; inset: 0; z-index: 2; pointer-events: none; transition: opacity 0.15s ease;
     }
-    .dots-3 span { width: 7px; height: 7px; border-radius: 50%; display: block; }
-    .dots-3 .d1 { background: #18c89c; box-shadow: 0 0 7px rgba(24, 200, 156, 0.65); }
-    .dots-3 .d2 { background: #ff4484; box-shadow: 0 0 7px rgba(255, 68, 132, 0.65); transform: translateX(3px); }
-    .dots-3 .d3 { background: #8854ff; box-shadow: 0 0 7px rgba(136, 84, 255, 0.65); }
+    .dots-3 span { position: absolute; width: 7px; height: 7px; border-radius: 50%; display: block; transform: translate(-50%, -50%); }
+    .dots-3 .d1 { left: calc(50% - 48px); top: 68px; background: #0fb6e8; box-shadow: 0 0 8px rgba(15, 182, 232, 0.72); }
+    .dots-3 .d2 { left: 50%; top: 205px; background: #ff4484; box-shadow: 0 0 8px rgba(255, 68, 132, 0.72); }
+    .dots-3 .d3 { left: calc(50% + 48px); top: 68px; background: #8854ff; box-shadow: 0 0 8px rgba(136, 84, 255, 0.72); }
 
     .fan-pill {
-      position: absolute; right: 4px; padding: 5px 12px; border-radius: 999px;
-      color: #fff; font-size: 12px; font-weight: 800; border: 1px solid rgba(255, 255, 255, 0.78);
-      opacity: 0; transform: scale(0.75); pointer-events: none; z-index: 12;
-      transition: transform 0.18s ease, opacity 0.18s ease; white-space: nowrap;
+      position: absolute; padding: 6px 13px; border-radius: 999px;
+      color: #fff; font-size: 12px; font-weight: 800; border: 1px solid rgba(255, 255, 255, 0.80);
+      opacity: 0; transform: translate(-50%, -50%) scale(0.75); pointer-events: none; z-index: 12;
+      transition: transform 0.16s ease, opacity 0.16s ease; white-space: nowrap;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.22);
     }
-    .fan-pill.up { top: 8px; background: linear-gradient(135deg, #1ac2ff, #16c993); box-shadow: 0 6px 16px rgba(22, 201, 147, 0.42); }
-    .fan-pill.mid { top: 64px; background: linear-gradient(135deg, #ff4484, #ff865c); box-shadow: 0 6px 16px rgba(255, 68, 132, 0.42); }
-    .fan-pill.down { top: 120px; background: linear-gradient(135deg, #8854ff, #ff9c42); box-shadow: 0 6px 16px rgba(136, 84, 255, 0.42); }
+    .fan-pill.up { left: calc(50% - 134px); top: 44px; background: linear-gradient(135deg, #0aaee8, #0cc28e); box-shadow: 0 6px 16px rgba(12, 194, 142, 0.44); }
+    .fan-pill.mid { left: 50%; top: 218px; background: linear-gradient(135deg, #ff4484, #ff865c); box-shadow: 0 6px 16px rgba(255, 68, 132, 0.44); }
+    .fan-pill.down { left: calc(50% + 134px); top: 44px; background: linear-gradient(135deg, #8854ff, #ff9c42); box-shadow: 0 6px 16px rgba(136, 84, 255, 0.44); }
 
     .hero-sun {
-      position: absolute; left: -2px; top: 50%; transform: translate3d(0, -50%, 0);
-      width: 112px; height: 112px; cursor: grab; z-index: 18; touch-action: none;
+      position: absolute; left: 50%; top: 96px; transform: translate3d(-50%, -50%, 0);
+      width: 104px; height: 104px; cursor: grab; z-index: 18; touch-action: none;
       display: flex; align-items: center; justify-content: center;
     }
     .hero-sun:active { cursor: grabbing; }
     .hero-sun img {
-      width: 112px; height: 112px; object-fit: contain; pointer-events: none;
+      width: 104px; height: 104px; object-fit: contain; pointer-events: none;
       filter: drop-shadow(0 12px 18px rgba(32, 22, 16, 0.22));
     }
+
+    /* Visual App Showcase (GIF + Screenshots) */
+    .media-grid { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 14px; align-items: stretch; }
+    @media (max-width: 780px) { .media-grid { grid-template-columns: 1fr; } }
+    .media-card {
+      background: var(--glass); border: 1px solid rgba(255, 255, 255, 0.94);
+      border-radius: 24px; padding: 12px; box-shadow: 0 12px 30px rgba(35, 24, 18, 0.07);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .media-card img { width: 100%; border-radius: 16px; display: block; border: 1px solid rgba(30, 25, 22, 0.06); }
+    .media-cap { font-size: 12.5px; color: var(--muted); padding: 0 4px 2px; }
+    .media-cap strong { color: var(--ink); display: block; font-size: 13.5px; margin-bottom: 2px; }
+    .media-stack { display: flex; flex-direction: column; gap: 14px; }
 
     @keyframes sparkPop {
       0% { transform: translate(-50%, -50%) scale(0.2) rotate(0deg); opacity: 0; }
@@ -286,9 +298,9 @@
     <!-- SCREEN 1: HERO WITH HUGE 112px 햇님이 -->
     <section class="hero">
       <div>
-        <div class="badge" data-i18n="badge">macOS 14+ · 10MB 무료 오픈소스</div>
+        <div class="badge" data-i18n="badge">v1.1.0 · macOS 14+ · 10MB 무료 오픈소스</div>
         <h1 data-i18n="h1">햇님이를 <span class="grad-text">쭈욱— 당겨</span><br/>3초 만에 맥북 청소.</h1>
-        <p class="hero-sub" data-i18n="sub">캐시가 뭔지 몰라도 돼요. 메뉴바에서 햇님이를 <strong>위·가운데·아래</strong>로 당기면 바탕화면 정리, 찌꺼기 청소, 느림 해결이 한 번에 끝납니다.</p>
+        <p class="hero-sub" data-i18n="sub">캐시가 뭔지 몰라도 돼요. 메뉴바 아래 햇님이를 <strong>10시 · 2시 · 6시</strong> 방향으로 자유롭게 당기면 바탕화면 정리, 찌꺼기 청소, 느림 해결이 한 번에 끝납니다.</p>
         <div class="hero-actions">
           <a class="btn-grad btn-lg" href="#install" data-i18n="cta_dl">Mac용 무료 다운로드 (.dmg)</a>
           <a class="btn-ghost" href="#compare" data-i18n="cta_cmp">클린마이맥과 비교</a>
@@ -304,25 +316,25 @@
       <div class="play-card">
         <div class="play-toast" id="toast">완료!</div>
         <div class="play-top">
-          <span data-i18n="play_tip">직접 끌어보세요! ↗ 바탕화면 · → 한방 청소 · ↘ 느림 해결</span>
-          <span style="color:var(--muted);" data-i18n="play_hint">LIVE</span>
+          <span data-i18n="play_tip">직접 끌어보세요! ↖ 10시 바탕화면 · ↓ 6시 한방 청소 · ↗ 2시 느림 해결</span>
+          <span style="color:var(--muted);" data-i18n="play_hint">v1.1 LIVE</span>
         </div>
 
         <div class="arena" id="arena">
           <div class="arena-halo" id="halo"></div>
           <div class="arena-text" id="arenaText">
             <div class="arena-title" id="arenaTitle">142MB 대기</div>
-            <div class="arena-sub" id="arenaSub">햇님이를 오른쪽으로 쭈욱—</div>
+            <div class="arena-sub" id="arenaSub">10시 · 2시 · 6시로 쭈욱— 늘려요</div>
           </div>
           <div class="dots-3" id="dots3"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div>
 
-          <div class="fan-pill up" id="fanUp">↗ <span data-i18n="f_up">바탕화면</span></div>
-          <div class="fan-pill mid" id="fanMid">→ <span data-i18n="f_mid">한방 청소</span></div>
-          <div class="fan-pill down" id="fanDown">↘ <span data-i18n="f_down">느림 해결</span></div>
+          <div class="fan-pill up" id="fanUp">↖ <span data-i18n="f_up">바탕화면</span></div>
+          <div class="fan-pill mid" id="fanMid">↓ <span data-i18n="f_mid">한방 청소</span></div>
+          <div class="fan-pill down" id="fanDown">↗ <span data-i18n="f_down">느림 해결</span></div>
 
-          <svg style="position:absolute;left:-20px;top:-20px;width:calc(100% + 40px);height:200px;pointer-events:none;overflow:visible;z-index:10;">
+          <svg id="gumSvg" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:10;">
             <defs>
-              <linearGradient id="gumGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <linearGradient id="gumGrad" x1="0%" y1="0%" x2="0%" y2="100%">
                 <stop id="s1" offset="0%" stop-color="#ff4484"/>
                 <stop id="s2" offset="100%" stop-color="#ff865c"/>
               </linearGradient>
@@ -347,22 +359,52 @@
       </div>
     </section>
 
+    <!-- SCREEN 1.5: ACTUAL APP PREVIEW (ANIMATED GIF + SCREENSHOTS) -->
+    <section class="sec">
+      <h2 class="sec-title" data-i18n="s_vis_h">실제 macOS 앱 작동 모습 한눈에 보기</h2>
+      <div class="media-grid">
+        <div class="media-card">
+          <img src="assets/hwaek_demo.gif" alt="hwa-EK! v1.1.0 10시·2시·6시 데모 GIF" loading="lazy" />
+          <div class="media-cap">
+            <strong data-i18n="m1_h">360° 유연하게 휘어지는 10시 · 2시 · 6시 풍선껌 늘리기</strong>
+            <span data-i18n="m1_p">메뉴바 아이콘 바로 아래에서 어느 방향으로든 부드럽게 늘려 3초 만에 청소해요.</span>
+          </div>
+        </div>
+        <div class="media-stack">
+          <div class="media-card">
+            <img src="assets/screenshot_clock.png" alt="10시·2시·6시 시계 다이얼 스크린샷" loading="lazy" />
+            <div class="media-cap">
+              <strong data-i18n="m2_h">메뉴바에 가리지 않는 Y자 시계 다이얼</strong>
+              <span data-i18n="m2_p">↖ 10시 바탕화면 · ↓ 6시 한방 청소 · ↗ 2시 느림 해결</span>
+            </div>
+          </div>
+          <div class="media-card">
+            <img src="assets/screenshot_drawer.png" alt="오픈에어 모드 및 밀키 유리 서랍 스크린샷" loading="lazy" />
+            <div class="media-cap">
+              <strong data-i18n="m3_h">오픈에어 기본 모드 & 밀키 유리 세부 미리보기</strong>
+              <span data-i18n="m3_p">펼치기(∨)를 누르면 큰 파일·무거운 앱을 앱 안에서 바로 보고 비워요.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- SCREEN 2: 3-WAY BENTO + EASY UX (ONE TIGHT SCREEN!) -->
     <section class="sec">
       <h2 class="sec-title" data-i18n="s2_h">햇님이 하나로 끝나는 3방향 청소</h2>
       <div class="grid-3">
         <div class="bento">
-          <div class="dir-pill p-up">↗ <span data-i18n="b1_t">위 · 바탕화면 1초 정리</span></div>
+          <div class="dir-pill p-up">↖ <span data-i18n="b1_t">10시 · 바탕화면 1초 정리</span></div>
           <h3 data-i18n="b1_h">날짜 폴더로 1초 쏙!</h3>
           <p data-i18n="b1_p">흩어진 파일만 <code>홱 정리함/오늘날짜</code>로 모아줘요. 폴더·앱은 그대로, 원클릭 원위치!</p>
         </div>
         <div class="bento">
-          <div class="dir-pill p-mid">→ <span data-i18n="b2_t">가운데 · 한방 청소</span></div>
+          <div class="dir-pill p-mid">↓ <span data-i18n="b2_t">6시 · 한방 청소</span></div>
           <h3 data-i18n="b2_h">안전한 캐시·찌꺼기만 홱!</h3>
           <p data-i18n="b2_p">크롬·카카오톡·슬랙·Adobe·Xcode 캐시와 설치 끝난 .dmg만 정리. 당기기 전 목록 확인 가능!</p>
         </div>
         <div class="bento">
-          <div class="dir-pill p-down">↘ <span data-i18n="b3_t">아래 · 느림 해결</span></div>
+          <div class="dir-pill p-down">↗ <span data-i18n="b3_t">2시 · 느림 해결</span></div>
           <h3 data-i18n="b3_h">무거운 앱 가볍게 정리</h3>
           <p data-i18n="b3_p">지금 켜진 무거운 앱 종료 + 30일 이상 안 쓴 앱을 숨겨진 잔여물까지 휴지통으로 비워요.</p>
         </div>
@@ -404,7 +446,7 @@
         <div>
           <h2 style="font-size:24px;font-weight:900;letter-spacing:-0.03em;" data-i18n="in_h">10초면 지금 맥북 메뉴바에 햇님이가 떠요</h2>
           <div class="steps-inline">
-            <span data-i18n="st1">① hwa-EK-1.0.0.dmg (8.8MB) 받기</span>
+            <span data-i18n="st1">① hwa-EK-1.1.0.dmg 받기</span>
             <span data-i18n="st2">② Applications로 드래그</span>
             <span data-i18n="st3">③ 메뉴바 햇님이 클릭!</span>
           </div>
@@ -437,17 +479,24 @@
   <script>
     const I18N = {
       ko: {
-        nav_dl: '무료 다운로드', badge: 'macOS 14+ · 10MB 무료 오픈소스',
+        nav_dl: '무료 다운로드', badge: 'v1.1.0 · macOS 14+ · 10MB 무료 오픈소스',
         h1: '햇님이를 <span class="grad-text">쭈욱— 당겨</span><br/>3초 만에 맥북 청소.',
-        sub: '캐시가 뭔지 몰라도 돼요. 메뉴바에서 햇님이를 <strong>위·가운데·아래</strong>로 당기면 바탕화면 정리, 찌꺼기 청소, 느림 해결이 한 번에 끝납니다.',
+        sub: '캐시가 뭔지 몰라도 돼요. 메뉴바 아래 햇님이를 <strong>10시 · 2시 · 6시</strong> 방향으로 자유롭게 당기면 바탕화면 정리, 찌꺼기 청소, 느림 해결이 한 번에 끝납니다.',
         cta_dl: 'Mac용 무료 다운로드 (.dmg)', cta_cmp: '클린마이맥과 비교',
         t1: '10MB 초경량', t2: '기본 100% 되돌리기', t3: '알단테 충돌 0%',
-        play_tip: '직접 끌어보세요! ↗ 바탕화면 · → 한방 청소 · ↘ 느림 해결', play_hint: 'LIVE',
+        play_tip: '직접 끌어보세요! ↖ 10시 바탕화면 · ↓ 6시 한방 청소 · ↗ 2시 느림 해결', play_hint: 'v1.1 LIVE',
         f_up: '바탕화면', f_mid: '한방 청소', f_down: '느림 해결',
+        s_vis_h: '실제 macOS 앱 작동 모습 한눈에 보기',
+        m1_h: '360° 유연하게 휘어지는 10시 · 2시 · 6시 풍선껌 늘리기',
+        m1_p: '메뉴바 아이콘 바로 아래에서 어느 방향으로든 부드럽게 늘려 3초 만에 청소해요.',
+        m2_h: '메뉴바에 가리지 않는 Y자 시계 다이얼',
+        m2_p: '↖ 10시 바탕화면 · ↓ 6시 한방 청소 · ↗ 2시 느림 해결',
+        m3_h: '오픈에어 기본 모드 & 밀키 유리 세부 미리보기',
+        m3_p: '펼치기(∨)를 누르면 큰 파일·무거운 앱을 앱 안에서 바로 보고 비워요.',
         s2_h: '햇님이 하나로 끝나는 3방향 청소',
-        b1_t: '위 · 바탕화면 1초 정리', b1_h: '날짜 폴더로 1초 쏙!', b1_p: '흩어진 파일만 <code>홱 정리함/오늘날짜</code>로 모아줘요. 폴더·앱은 그대로, 원클릭 원위치!',
-        b2_t: '가운데 · 한방 청소', b2_h: '안전한 캐시·찌꺼기만 홱!', b2_p: '크롬·카카오톡·슬랙·Adobe·Xcode 캐시와 설치 끝난 .dmg만 정리. 당기기 전 목록 확인 가능!',
-        b3_t: '아래 · 느림 해결', b3_h: '무거운 앱 가볍게 정리', b3_p: '지금 켜진 무거운 앱 종료 + 30일 이상 안 쓴 앱을 숨겨진 잔여물까지 휴지통으로 비워요.',
+        b1_t: '10시 · 바탕화면 1초 정리', b1_h: '날짜 폴더로 1초 쏙!', b1_p: '흩어진 파일만 <code>홱 정리함/오늘날짜</code>로 모아줘요. 폴더·앱은 그대로, 원클릭 원위치!',
+        b2_t: '6시 · 한방 청소', b2_h: '안전한 캐시·찌꺼기만 홱!', b2_p: '크롬·카카오톡·슬랙·Adobe·Xcode 캐시와 설치 끝난 .dmg만 정리. 당기기 전 목록 확인 가능!',
+        b3_t: '2시 · 느림 해결', b3_h: '무거운 앱 가볍게 정리', b3_p: '지금 켜진 무거운 앱 종료 + 30일 이상 안 쓴 앱을 숨겨진 잔여물까지 휴지통으로 비워요.',
         u1_h: '쉬운 슬라이드 탭', u1_p: '‘큰 파일’ ↔ ‘무거운 앱’ 좌우로 쭈욱 전환',
         u2_h: '앱 안 바로 미리보기', u2_p: 'Finder 안 띄우고 사진·영상 보고 바로 비우기',
         u3_h: '드래그 꿀꺽 + 모닝 알림', u3_p: '앱 던지면 잔여물까지 삭제 · 로그인 자동 실행',
@@ -459,24 +508,31 @@
         cr4_1: '배터리(AlDente)', cr4_2: '100% 읽기 전용 · 충돌 0%', cr4_3: '별도 상주 에이전트',
         sf1: '✓ com.apple.* 시스템 절대 보호', sf2: '✓ 휴지통 우선 + 원클릭 Undo', sf3: '✓ 12/12 자동 안전 테스트 통과', sf4: '✓ 100% 오프라인 · 데이터 수집 0',
         in_h: '10초면 지금 맥북 메뉴바에 햇님이가 떠요',
-        st1: '① hwa-EK-1.0.0.dmg (8.8MB) 받기', st2: '② Applications로 드래그', st3: '③ 메뉴바 햇님이 클릭!',
+        st1: '① hwa-EK-1.1.0.dmg 받기', st2: '② Applications로 드래그', st3: '③ 메뉴바 햇님이 클릭!',
         in_btn1: 'GitHub Releases에서 받기', in_btn2: 'GitHub 소스 보기',
         fq1: '‘확인되지 않은 개발자’가 뜨면?', fa1: '오픈소스 로컬 서명 앱이에요. <strong>HWAEK.app 우클릭 → 열기</strong> 한 번이면 바로 실행됩니다.',
         fq2: '로그인·카톡 대화 안 날아가나요?', fa2: '절대 안전해요! 자동 재생성되는 임시 캐시만 비우며 로그인·문서는 건드리지 않습니다.',
         fq3: '실수로 지우면 복구되나요?', fa3: '네! 바로 뜨는 <strong>되돌리기</strong> 버튼이나 맥북 휴지통에서 100% 복구할 수 있어요.'
       },
       en: {
-        nav_dl: 'Free Download', badge: 'macOS 14+ · 10MB Free Open-Source',
+        nav_dl: 'Free Download', badge: 'v1.1.0 · macOS 14+ · 10MB Free Open-Source',
         h1: 'Pull the sun <span class="grad-text">like gum</span><br/>to clean your Mac in 3s.',
-        sub: 'Zero scary tech jargon. Pull our 3D sun buddy <strong>up, straight, or down</strong> from your menu bar to tidy Desktop, clear junk, and speed up your Mac.',
+        sub: 'Zero scary tech jargon. Pull our centered 3D sun buddy freely toward <strong>10, 2, or 6 o’clock</strong> beneath your menu bar to tidy Desktop, clear junk, and speed up your Mac.',
         cta_dl: 'Free Download for Mac (.dmg)', cta_cmp: 'Compare vs CleanMyMac',
         t1: '10MB Lightweight', t2: '100% Undoable', t3: 'AlDente-Safe',
-        play_tip: 'Try dragging! ↗ Desktop · → Quick Clean · ↘ Speed Up', play_hint: 'LIVE',
+        play_tip: 'Try dragging freely! ↖ 10h Desktop · ↓ 6h Quick Clean · ↗ 2h Speed Up', play_hint: 'v1.1 LIVE',
         f_up: 'Desktop', f_mid: 'Quick Clean', f_down: 'Speed Up',
+        s_vis_h: 'See the native macOS app in action',
+        m1_h: '360° Free-Form Elastic Gum · 10 / 2 / 6 o’clock Dial',
+        m1_p: 'Pull freely in any direction right beneath the menu bar with curving glossy gum physics.',
+        m2_h: 'Y-Clock Targets Clear of the Menu Bar',
+        m2_p: '↖ 10 o’clock Desktop · ↓ 6 o’clock Quick Clean · ↗ 2 o’clock Speed Up',
+        m3_h: 'Open-Air Idle Hub & Milky Frosted Drawer',
+        m3_p: 'Tap ∨ to inspect large files and heavy apps with in-app QuickLook preview.',
         s2_h: 'One sun buddy. Three effortless pulls.',
-        b1_t: 'Up · 1-Sec Desktop Tidy', b1_h: 'Into a dated folder in 1s', b1_p: 'Gathers loose files into <code>~/Desktop/홱 정리함/today</code>. Folders & apps stay untouched + 1-click Undo.',
-        b2_t: 'Straight · Quick Clean', b2_h: 'Only safe regenerable junk', b2_p: 'Clears Chrome, Slack, Notion, Adobe & Xcode caches + old .dmg installers. Review queue before pulling!',
-        b3_t: 'Down · Speed Up', b3_h: 'Lighten heavy apps fast', b3_p: 'Quits hidden heavy apps & uninstalls dusty 30d+ apps together with hidden ~/Library leftovers.',
+        b1_t: '10 o’clock · 1-Sec Desktop Tidy', b1_h: 'Into a dated folder in 1s', b1_p: 'Gathers loose files into <code>~/Desktop/홱 정리함/today</code>. Folders & apps stay untouched + 1-click Undo.',
+        b2_t: '6 o’clock · Quick Clean', b2_h: 'Only safe regenerable junk', b2_p: 'Clears Chrome, Slack, Notion, Adobe & Xcode caches + old .dmg installers. Review queue before pulling!',
+        b3_t: '2 o’clock · Speed Up', b3_h: 'Lighten heavy apps fast', b3_p: 'Quits hidden heavy apps & uninstalls dusty 30d+ apps together with hidden ~/Library leftovers.',
         u1_h: 'Stretchy Slide Tabs', u1_p: 'Slide effortlessly between “Big Files” & “Heavy Apps”',
         u2_h: 'In-App QuickLook', u2_p: 'Preview photos & videos without popping Finder open',
         u3_h: 'Drop-to-Uninstall + Alarm', u3_p: 'Drop apps onto the sun · Launch at Login & Morning Care',
@@ -488,7 +544,7 @@
         cr4_1: 'Battery (AlDente)', cr4_2: '100% Read-Only · Zero conflict', cr4_3: 'Separate monitoring agent',
         sf1: '✓ com.apple.* strictly protected', sf2: '✓ Trash-first + 1-Click Undo', sf3: '✓ 12/12 automated safety tests', sf4: '✓ 100% Offline · Zero tracking',
         in_h: 'Invite the sun to your menu bar in 10 seconds',
-        st1: '① Download hwa-EK-1.0.0.dmg (8.8MB)', st2: '② Drag to Applications', st3: '③ Click sun in Menu Bar!',
+        st1: '① Download hwa-EK-1.1.0.dmg', st2: '② Drag to Applications', st3: '③ Click sun in Menu Bar!',
         in_btn1: 'Download on GitHub Releases', in_btn2: 'View GitHub Repo',
         fq1: '“Unidentified developer” alert?', fa1: 'It’s ad-hoc signed open-source. Just <strong>Right-click HWAEK.app → Open</strong> once.',
         fq2: 'Are logins & chats safe?', fa2: '100% safe! Only regenerable temp caches are cleared — logins & docs stay untouched.',
@@ -515,7 +571,7 @@
         if (d[k]) el.innerHTML = d[k];
       });
       document.getElementById('arenaTitle').textContent = lang === 'ko' ? '142MB 대기' : '142MB Ready';
-      document.getElementById('arenaSub').textContent = lang === 'ko' ? '햇님이를 오른쪽으로 쭈욱—' : 'Pull sun right like gum—';
+      document.getElementById('arenaSub').textContent = lang === 'ko' ? '10시 · 2시 · 6시로 쭈욱— 늘려요' : 'Pull 10 · 2 · 6 o’clock—';
       renderPoseStrip();
     }
     function toggleLang() { lang = lang === 'ko' ? 'en' : 'ko'; applyLang(); }
@@ -534,26 +590,23 @@
       renderPoseStrip();
     }
 
-    // Playable 3-Way Glossy Bubblegum Simulator (Big 112px 햇님이!)
+    // Playable v1.1.0 360° Free-Form Centered Y-Clock (10시 / 2시 / 6시) Bubblegum Simulator!
     const ZONES = {
-      up: { c1: '#1ac2ff', c2: '#16c993', glow: 'rgba(22,201,147,0.48)', spark: '#7af7e4',
+      up: { tx: -134, ty: -52, c1: '#0aaee8', c2: '#0cc28e', glow: 'rgba(12,194,142,0.50)', spark: '#7af7e4',
             ko: '바탕화면 4개 → 날짜 폴더로 1초 컷!', en: '4 Desktop files → tidied into dated folder!' },
-      mid: { c1: '#ff4484', c2: '#ff865c', glow: 'rgba(255,68,132,0.50)', spark: '#ffd2e4',
+      mid: { tx: 0, ty: 122, c1: '#ff4484', c2: '#ff865c', glow: 'rgba(255,68,132,0.52)', spark: '#ffd2e4',
              ko: '142MB 한방 청소 완료 (원클릭 되돌리기 가능)', en: '142MB cleaned (1-click Undo ready)' },
-      down: { c1: '#8854ff', c2: '#ff9c42', glow: 'rgba(136,84,255,0.48)', spark: '#e0c6ff',
+      down: { tx: 134, ty: -52, c1: '#8854ff', c2: '#ff9c42', glow: 'rgba(136,84,255,0.50)', spark: '#e0c6ff',
               ko: '무거운 앱 2개 정리 · 1.4GB 확보!', en: 'Closed 2 heavy apps · Freed 1.4GB!' }
     };
     const arena = document.getElementById('arena');
     const sun = document.getElementById('sun'), sunImg = document.getElementById('sunImg');
     const bridge = document.getElementById('bridge'), sheen = document.getElementById('sheen');
-    const s1 = document.getElementById('s1'), s2 = document.getElementById('s2');
+    const gumGrad = document.getElementById('gumGrad'), s1 = document.getElementById('s1'), s2 = document.getElementById('s2');
     const halo = document.getElementById('halo'), arenaText = document.getElementById('arenaText');
     const dots3 = document.getElementById('dots3'), sparks = document.getElementById('sparks');
     const fans = { up: document.getElementById('fanUp'), mid: document.getElementById('fanMid'), down: document.getElementById('fanDown') };
-    let dragging = false, sx0 = 0, sy0 = 0, dx = 0, dy = 0, dir = 'mid', lastSp = 0, raf = null, userInteracted = false;
-    function getMaxSlide() {
-      return Math.max(220, (arena.clientWidth || 380) - 134);
-    }
+    let dragging = false, sx0 = 0, sy0 = 0, dx = 0, dy = 0, dir = 'mid', lockedDir = null, lastSp = 0, raf = null, userInteracted = false;
 
     function toast(msg, c1, c2) {
       const t = document.getElementById('toast');
@@ -567,25 +620,47 @@
       el.innerHTML = `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="${col}"><path d="M12 1 L14.6 9.4 L23 12 L14.6 14.6 L12 23 L9.4 14.6 L1 12 L9.4 9.4 Z"/></svg>`;
       sparks.appendChild(el); setTimeout(() => el.remove(), 620);
     }
+    function pickZone(x, y) {
+      const d = Math.hypot(x, y);
+      if (d < 34) return null;
+      let best = 'mid', bestD = Infinity;
+      for (const k of ['up', 'mid', 'down']) {
+        const dist = Math.hypot(x - ZONES[k].tx, y - ZONES[k].ty);
+        if (dist < bestD) { bestD = dist; best = k; }
+      }
+      return best;
+    }
     function render(x, y, live) {
-      const maxS = getMaxSlide();
-      const cx = Math.max(0, Math.min(maxS, x)), cy = Math.max(-56, Math.min(56, y));
-      const t = Math.min(1, cx / maxS);
-      dir = cx < 30 ? 'mid' : (cy < -18 ? 'up' : (cy > 18 ? 'down' : 'mid'));
+      const dist = Math.hypot(x, y);
+      const t = Math.min(1, dist / 145);
+      lockedDir = pickZone(x, y);
+      dir = lockedDir || 'mid';
       const z = ZONES[dir];
       s1.setAttribute('stop-color', z.c1); s2.setAttribute('stop-color', z.c2);
 
-      if (cx > 5) {
-        const ox = 20, oy = 20 + 79, lx = ox + 46, ly = oy, rx = ox + 56 + cx, ry = oy + cy;
-        const mx = (lx + rx) * 0.5, my = (ly + ry) * 0.5;
-        const lr = Math.max(10, 24 - t * 8), rr = Math.max(15, 24 - t * 3), nk = Math.max(5.5, 19 * (1 - t * 0.72));
-        const d = `M ${lx} ${ly-lr} C ${lx+(mx-lx)*0.44} ${ly-lr}, ${mx-(mx-lx)*0.35} ${my-nk}, ${mx} ${my-nk} C ${mx+(rx-mx)*0.35} ${my-nk}, ${rx-(rx-mx)*0.44} ${ry-rr}, ${rx} ${ry-rr} L ${rx} ${ry+rr} C ${rx-(rx-mx)*0.44} ${ry+rr}, ${mx+(rx-mx)*0.35} ${my+nk}, ${mx} ${my+nk} C ${mx-(mx-lx)*0.35} ${my+nk}, ${lx+(mx-lx)*0.44} ${ly+lr}, ${lx} ${ly+lr} A ${lr} ${lr} 0 1 1 ${lx} ${ly-lr} Z`;
+      const ax = (arena.clientWidth || 400) * 0.5, ay = 96;
+      const hx = ax + x, hy = ay + y;
+
+      if (dist > 4) {
+        const ux = x / dist, uy = y / dist, nx = -uy, ny = ux;
+        const sag = 6 * t * Math.abs(ux);
+        const mx = (ax + hx) * 0.5, my = (ay + hy) * 0.5 + sag;
+        const lr = Math.max(10, 22 - t * 7), rr = Math.max(14, 22 - t * 2.5), nk = Math.max(5.0, 17 * (1 - t * 0.70));
+        const aTop = [ax + nx * lr, ay + ny * lr], aBot = [ax - nx * lr, ay - ny * lr];
+        const mTop = [mx + nx * nk, my + ny * nk], mBot = [mx - nx * nk, my - ny * nk];
+        const hTop = [hx + nx * rr, hy + ny * rr], hBot = [hx - nx * rr, hy - ny * rr];
+        const h1 = dist * 0.22;
+        const d = `M ${aTop[0]} ${aTop[1]} C ${aTop[0]+ux*h1} ${aTop[1]+uy*h1}, ${mTop[0]-ux*h1*0.8} ${mTop[1]-uy*h1*0.8}, ${mTop[0]} ${mTop[1]} C ${mTop[0]+ux*h1*0.8} ${mTop[1]+uy*h1*0.8}, ${hTop[0]-ux*h1} ${hTop[1]-uy*h1}, ${hTop[0]} ${hTop[1]} A ${rr} ${rr} 0 1 1 ${hBot[0]} ${hBot[1]} C ${hBot[0]-ux*h1} ${hBot[1]-uy*h1}, ${mBot[0]+ux*h1*0.8} ${mBot[1]+uy*h1*0.8}, ${mBot[0]} ${mBot[1]} C ${mBot[0]-ux*h1*0.8} ${mBot[1]-uy*h1*0.8}, ${aBot[0]+ux*h1} ${aBot[1]+uy*h1}, ${aBot[0]} ${aBot[1]} A ${lr} ${lr} 0 1 1 ${aTop[0]} ${aTop[1]} Z`;
         bridge.setAttribute('d', d);
-        sheen.setAttribute('d', `M ${lx+2} ${ly-lr*0.58} Q ${mx} ${my-nk*0.65-2}, ${rx-12} ${ry-rr*0.52}`);
+        const topSign = (ny < 0 || (Math.abs(ny) < 0.01 && nx < 0)) ? 1 : -1;
+        sheen.setAttribute('d', `M ${ax+ux*3+nx*topSign*lr*0.56} ${ay+uy*3+ny*topSign*lr*0.56} Q ${mx+nx*topSign*(nk*0.65+2)} ${my+ny*topSign*(nk*0.65+2)}, ${hx-ux*10+nx*topSign*rr*0.50} ${hy-uy*10+ny*topSign*rr*0.50}`);
+        gumGrad.setAttribute('x1', `${50 - ux * 50}%`); gumGrad.setAttribute('y1', `${50 - uy * 50}%`);
+        gumGrad.setAttribute('x2', `${50 + ux * 50}%`); gumGrad.setAttribute('y2', `${50 + uy * 50}%`);
       } else { bridge.setAttribute('d', ''); sheen.setAttribute('d', ''); }
 
-      const scx = 1 + t * 0.11, scy = 1 - t * 0.08, ang = Math.atan2(cy, Math.max(70, cx + 44)) * (180 / Math.PI) * 0.40;
-      sun.style.transform = `translate3d(${cx}px, calc(-50% + ${cy}px), 0) rotate(${ang}deg) scale(${scx}, ${scy})`;
+      const scx = 1 + t * 0.11, scy = 1 - t * 0.08;
+      const tilt = Math.max(-16, Math.min(16, (x / 130) * 10 + (y / 130) * 6));
+      sun.style.transform = `translate3d(calc(-50% + ${x}px), calc(-50% + ${y}px), 0) rotate(${tilt}deg) scale(${scx}, ${scy})`;
       sunImg.style.filter = t > 0.05 ? `drop-shadow(0 0 ${12 + t * 14}px ${z.glow})` : `drop-shadow(0 12px 18px rgba(32,22,16,0.22))`;
 
       const ha = Math.max(0, 1 - t * 1.9);
@@ -593,34 +668,39 @@
 
       ['up', 'mid', 'down'].forEach(k => {
         const el = fans[k];
-        if (live && t > 0.04) { el.style.opacity = k === dir ? '1' : '0.45'; el.style.transform = k === dir ? 'scale(1.12) translateX(2px)' : 'scale(0.90)'; }
-        else { el.style.opacity = '0'; el.style.transform = 'scale(0.75)'; }
+        if (live && dist > 12) {
+          const sel = lockedDir === k;
+          el.style.opacity = sel ? '1' : '0.52';
+          el.style.transform = sel ? 'translate(-50%, -50%) scale(1.13)' : 'translate(-50%, -50%) scale(0.90)';
+        } else { el.style.opacity = '0'; el.style.transform = 'translate(-50%, -50%) scale(0.75)'; }
       });
 
       if (live) {
-        if (t > 0.68) sunImg.src = 'assets/hwaek_overloaded.png';
+        if (t > 0.65) sunImg.src = 'assets/hwaek_overloaded.png';
         else if (t > 0.16) sunImg.src = 'assets/hwaek_vision.png';
         else sunImg.src = HERO_POSES[selectedPoseIdx].img;
         const now = performance.now();
-        if (t > 0.10 && now - lastSp > 55) {
+        if (t > 0.12 && now - lastSp > 55) {
           lastSp = now;
-          spawnSpark(48 + cx * (0.25 + Math.random() * 0.72), 79 + cy * (0.25 + Math.random() * 0.72) + (Math.random() - 0.5) * 30, Math.random() > 0.4 ? '#fff' : z.spark);
+          const frac = 0.25 + Math.random() * 0.72;
+          spawnSpark(ax + x * frac + (Math.random() - 0.5) * 26, ay + y * frac + (Math.random() - 0.5) * 26, Math.random() > 0.4 ? '#fff' : z.spark);
         }
       }
     }
     function springBack() {
-      let vx = -18, vy = 0, cx = dx, cy = dy;
+      let vx = -dx * 0.26, vy = -dy * 0.26, cx = dx, cy = dy;
       function step() {
         vx = (vx - cx * 0.22) * 0.74; vy = (vy - cy * 0.22) * 0.74;
         cx += vx; cy += vy; dx = cx; dy = cy; render(cx, cy, false);
-        if (Math.abs(cx) > 0.4 || Math.abs(cy) > 0.4 || Math.abs(vx) > 0.4) raf = requestAnimationFrame(step);
+        if (Math.abs(cx) > 0.4 || Math.abs(cy) > 0.4 || Math.abs(vx) > 0.4 || Math.abs(vy) > 0.4) raf = requestAnimationFrame(step);
         else { dx = 0; dy = 0; render(0, 0, false); sunImg.src = HERO_POSES[selectedPoseIdx].img; }
       }
       cancelAnimationFrame(raf); raf = requestAnimationFrame(step);
     }
     function pop(d) {
       const z = ZONES[d];
-      for (let i = 0; i < 16; i++) spawnSpark(50 + dx + (Math.random() - 0.5) * 80, 79 + dy + (Math.random() - 0.5) * 80, i % 2 === 0 ? '#fff' : z.spark);
+      const ax = (arena.clientWidth || 400) * 0.5, ay = 96;
+      for (let i = 0; i < 16; i++) spawnSpark(ax + dx + (Math.random() - 0.5) * 76, ay + dy + (Math.random() - 0.5) * 76, i % 2 === 0 ? '#fff' : z.spark);
       toast(lang === 'ko' ? z.ko : z.en, z.c1, z.c2);
       sunImg.src = 'assets/hwaek_clean.png';
       dx = 0; dy = 0; render(0, 0, false);
@@ -636,31 +716,37 @@
     });
     sun.addEventListener('pointermove', e => {
       if (!dragging) return;
-      const maxS = getMaxSlide();
-      dx = Math.max(0, Math.min(maxS, e.clientX - sx0));
-      dy = Math.max(-56, Math.min(56, e.clientY - sy0));
+      const rx = e.clientX - sx0, ry = e.clientY - sy0;
+      const rd = Math.hypot(rx, ry);
+      if (rd > 0.01) {
+        const maxR = 148;
+        const ed = maxR * Math.tanh(rd / (maxR * 0.90));
+        dx = (rx / rd) * ed;
+        dy = Math.max(-68, Math.min(130, (ry / rd) * ed));
+      } else { dx = 0; dy = 0; }
       render(dx, dy, true);
-      // Only auto-pop right at the very right-edge target (97%) so users can freely swing Up/Mid/Down!
-      if (dx >= maxS * 0.97) { dragging = false; pop(dir); }
     });
     const end = () => {
       if (!dragging) return; dragging = false;
-      const maxS = getMaxSlide();
-      if (dx < 6) { selectPose((selectedPoseIdx + 1) % HERO_POSES.length); return; }
-      if (dx >= maxS * 0.72) pop(dir); else springBack();
+      const dist = Math.hypot(dx, dy);
+      if (dist < 6) { selectPose((selectedPoseIdx + 1) % HERO_POSES.length); return; }
+      if (lockedDir && dist >= 84) pop(lockedDir); else springBack();
     };
     sun.addEventListener('pointerup', end); sun.addEventListener('pointercancel', end);
 
-    // Gentle auto-peek tease before user interacts so visitors immediately see it's stretchy!
+    // Gentle auto-peek tease alternating 6시 -> 10시 -> 2시 before user interacts!
+    let teaseIdx = 0;
+    const TEASE_DIRS = [[0, 26], [-24, -10], [24, -10]];
     function playPeekTease() {
       if (userInteracted || dragging) return;
+      const [tx, ty] = TEASE_DIRS[teaseIdx++ % TEASE_DIRS.length];
       let start = performance.now();
       function anim(now) {
         if (userInteracted || dragging) return;
         const p = (now - start) / 760;
         if (p < 1) {
-          const v = Math.sin(p * Math.PI) * 34;
-          render(v, 0, false);
+          const s = Math.sin(p * Math.PI);
+          render(tx * s, ty * s, false);
           requestAnimationFrame(anim);
         } else {
           render(0, 0, false);
