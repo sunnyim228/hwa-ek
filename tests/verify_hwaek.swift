@@ -157,6 +157,40 @@ struct VerifyRunner {
         check("StreakTracker reads cleanly", streak.streakDays >= 0 && streak.totalFreedBytes >= 0,
               "streak=\(streak.streakDays)d, totalFreed=\(ByteCountFormatter.hwaekString(streak.totalFreedBytes))")
 
+        // 12. Smart Desktop Auto-Foldering by File Type + Full Undo Cleanup
+        let mockDesktop = tempRoot.appendingPathComponent("MockDesktop")
+        let keepFolder = mockDesktop.appendingPathComponent("기존폴더")
+        try? fm.createDirectory(at: keepFolder, withIntermediateDirectories: true)
+        let samples: [(String, String)] = [
+            ("스크린샷 2026-12-11.png", "스크린샷"),
+            ("vacation.jpg", "이미지"),
+            ("proposal.pdf", "문서"),
+            ("demo.mp4", "영상·오디오"),
+            ("backup.zip", "압축·설치"),
+            ("misc.xyz", "기타")
+        ]
+        for (name, _) in samples {
+            try? Data("ok".utf8).write(to: mockDesktop.appendingPathComponent(name))
+        }
+        let tidyRes = CleanerService.shared.tidyDesktopIntoFolder(desktopURL: mockDesktop)
+        let tidyRoot = mockDesktop.appendingPathComponent("홱 정리함")
+        let allSortedCorrectly = samples.allSatisfy { (name, cat) in
+            fm.fileExists(atPath: tidyRoot.appendingPathComponent(cat).appendingPathComponent(name).path)
+        }
+        let folderUntouched = fm.fileExists(atPath: keepFolder.path)
+        var tidyUndoOK = false
+        if let batch = tidyRes.undoBatch {
+            let restored = CleanerService.shared.undo(batch: batch)
+            let allBack = samples.allSatisfy { (name, _) in
+                fm.fileExists(atPath: mockDesktop.appendingPathComponent(name).path)
+            }
+            let tidyRootRemoved = !fm.fileExists(atPath: tidyRoot.path)
+            tidyUndoOK = (restored == samples.count && allBack && tidyRootRemoved)
+        }
+        check("Smart Desktop auto-foldering sorts by file type & Undo restores cleanly",
+              tidyRes.cleanedCount == samples.count && allSortedCorrectly && folderUntouched && tidyUndoOK,
+              tidyRes.message)
+
         print("\nSummary: \(passed) passed, \(failed) failed")
         exit(failed == 0 ? 0 : 1)
     }

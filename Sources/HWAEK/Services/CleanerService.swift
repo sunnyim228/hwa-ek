@@ -216,10 +216,60 @@ final class CleanerService: Sendable {
         )
     }
 
-    /// 1-Second Desktop Tidy: gathers loose Desktop files safely into ~/Desktop/홱 정리함/YYYY-MM-DD/
-    func tidyDesktopIntoFolder() -> CleanupResult {
+    /// Smart file-type classifier for 1-Second Desktop Auto-Foldering:
+    /// Sorts loose Desktop files into clean intuitive folders inside ~/Desktop/홱 정리함/
+    static func desktopCategoryFolder(for url: URL) -> String {
+        let lowerName = url.lastPathComponent.lowercased()
+        let ext = url.pathExtension.lowercased()
+
+        // 1. Screenshots & Screen Recordings (checked first so they don't fall into general images/video!)
+        let screenshotPrefixes = [
+            "스크린샷", "screenshot", "screen shot", "cleanshot",
+            "화면 기록", "screen recording", "캡처", "캡쳐", "capture_"
+        ]
+        if screenshotPrefixes.contains(where: { lowerName.hasPrefix($0) }) ||
+            lowerName.contains("스크린샷 ") || lowerName.contains("screenshot ") {
+            return "스크린샷"
+        }
+
+        // 2. Images
+        let imageExts: Set<String> = [
+            "png", "jpg", "jpeg", "heic", "heif", "webp", "gif", "svg",
+            "psd", "ai", "eps", "tiff", "tif", "bmp", "ico", "avif",
+            "raw", "cr2", "nef", "arw", "dng", "fig"
+        ]
+        if imageExts.contains(ext) { return "이미지" }
+
+        // 3. Documents
+        let docExts: Set<String> = [
+            "pdf", "doc", "docx", "hwp", "hwpx", "pages", "txt", "md", "rtf", "rtfd",
+            "xls", "xlsx", "numbers", "csv", "tsv", "ppt", "pptx", "key", "epub",
+            "odt", "ods", "odp", "json", "xml", "yaml", "yml"
+        ]
+        if docExts.contains(ext) { return "문서" }
+
+        // 4. Video & Audio
+        let mediaExts: Set<String> = [
+            "mp4", "mov", "mkv", "avi", "webm", "m4v", "wmv", "flv", "ts",
+            "mp3", "wav", "m4a", "aac", "flac", "ogg", "aiff", "aif", "wma"
+        ]
+        if mediaExts.contains(ext) { return "영상·오디오" }
+
+        // 5. Archives & Installers
+        let archiveExts: Set<String> = [
+            "zip", "rar", "7z", "tar", "gz", "tgz", "bz2", "xz",
+            "dmg", "pkg", "iso", "ipsw", "apk"
+        ]
+        if archiveExts.contains(ext) { return "압축·설치" }
+
+        return "기타"
+    }
+
+    /// 1-Second Smart Desktop Tidy: sorts loose Desktop files by type directly into
+    /// ~/Desktop/홱 정리함/{스크린샷, 이미지, 문서, 영상·오디오, 압축·설치, 기타}
+    func tidyDesktopIntoFolder(desktopURL: URL? = nil) -> CleanupResult {
         let fm = FileManager.default
-        let desktop = fm.homeDirectoryForCurrentUser.appendingPathComponent("Desktop")
+        let desktop = desktopURL ?? fm.homeDirectoryForCurrentUser.appendingPathComponent("Desktop")
         guard let entries = try? fm.contentsOfDirectory(
             at: desktop,
             includingPropertiesForKeys: [.isDirectoryKey, .isPackageKey],
@@ -240,31 +290,58 @@ final class CleanerService: Sendable {
             return CleanupResult(freedBytes: 0, cleanedCount: 0, failedCount: 0, message: "바탕화면이 이미 깔끔해요", undoBatch: nil)
         }
 
-        let df = DateFormatter()
-        df.dateFormat = "yyyy-MM-dd"
-        let folderName = df.string(from: Date())
         let tidyRoot = desktop.appendingPathComponent("홱 정리함")
-        let targetDir = tidyRoot.appendingPathComponent(folderName)
+        let rootExisted = fm.fileExists(atPath: tidyRoot.path)
+        var createdFolders: [URL] = []
+        var createdSet = Set<String>()
 
-        do {
-            try fm.createDirectory(at: targetDir, withIntermediateDirectories: true)
-        } catch {
-            return CleanupResult(freedBytes: 0, cleanedCount: 0, failedCount: looseFiles.count, message: "정리 폴더를 만들지 못했어요.", undoBatch: nil)
+        if !rootExisted {
+            do {
+                try fm.createDirectory(at: tidyRoot, withIntermediateDirectories: true)
+                createdFolders.append(tidyRoot)
+                createdSet.insert(tidyRoot.standardizedFileURL.path)
+            } catch {
+                return CleanupResult(freedBytes: 0, cleanedCount: 0, failedCount: looseFiles.count, message: "정리 폴더를 만들지 못했어요.", undoBatch: nil)
+            }
         }
 
         var moves: [UndoMove] = []
         var failed = 0
+        var usedCategories: [String] = []
+        var usedCatSet = Set<String>()
+
         for file in looseFiles {
-            var dest = targetDir.appendingPathComponent(file.lastPathComponent)
+            let category = Self.desktopCategoryFolder(for: file)
+            let categoryDir = tidyRoot.appendingPathComponent(category)
+            let catPath = categoryDir.standardizedFileURL.path
+
+            if !fm.fileExists(atPath: categoryDir.path) {
+                do {
+                    try fm.createDirectory(at: categoryDir, withIntermediateDirectories: true)
+                    if !createdSet.contains(catPath) {
+                        createdFolders.append(categoryDir)
+                        createdSet.insert(catPath)
+                    }
+                } catch {
+                    failed += 1
+                    continue
+                }
+            }
+
+            var dest = categoryDir.appendingPathComponent(file.lastPathComponent)
             if fm.fileExists(atPath: dest.path) {
                 let stem = file.deletingPathExtension().lastPathComponent
                 let ext = file.pathExtension
                 let unique = ext.isEmpty ? "\(stem)_\(Int(Date().timeIntervalSince1970))" : "\(stem)_\(Int(Date().timeIntervalSince1970)).\(ext)"
-                dest = targetDir.appendingPathComponent(unique)
+                dest = categoryDir.appendingPathComponent(unique)
             }
             do {
                 try fm.moveItem(at: file, to: dest)
                 moves.append(UndoMove(originalURL: file, currentURL: dest))
+                if !usedCatSet.contains(category) {
+                    usedCategories.append(category)
+                    usedCatSet.insert(category)
+                }
             } catch {
                 failed += 1
             }
@@ -273,14 +350,25 @@ final class CleanerService: Sendable {
         let undoBatch = moves.isEmpty ? nil : UndoBatch(
             label: "바탕화면 \(moves.count)개 원위치",
             moves: moves,
-            createdFolderURL: targetDir
+            createdFolderURLs: createdFolders
         )
+
+        let summaryMsg: String
+        if usedCategories.count == 1, let only = usedCategories.first {
+            summaryMsg = "바탕화면 \(moves.count)개 → ‘\(only)’ 폴더로 정리 완료"
+        } else if !usedCategories.isEmpty {
+            let preview = usedCategories.prefix(2).joined(separator: "·")
+            let suffix = usedCategories.count > 2 ? " 등" : ""
+            summaryMsg = "바탕화면 \(moves.count)개 → \(preview)\(suffix) 자동 분류 완료"
+        } else {
+            summaryMsg = "바탕화면 \(moves.count)개 → ‘홱 정리함’ 자동 분류 완료"
+        }
 
         return CleanupResult(
             freedBytes: 0,
             cleanedCount: moves.count,
             failedCount: failed,
-            message: "바탕화면 \(moves.count)개 → ‘홱 정리함’ 1초 정리 완료",
+            message: summaryMsg,
             undoBatch: undoBatch
         )
     }
@@ -302,11 +390,12 @@ final class CleanerService: Sendable {
                 restored += 1
             }
         }
-        // Clean up empty tidy date folder if it's now empty
-        if let dir = batch.createdFolderURL,
-           let remaining = try? fm.contentsOfDirectory(atPath: dir.path),
-           remaining.isEmpty {
-            try? fm.removeItem(at: dir)
+        // Clean up newly created category folders (deepest first, then root if empty!)
+        let sortedDirs = batch.createdFolderURLs.sorted { $0.path.count > $1.path.count }
+        for dir in sortedDirs {
+            if let remaining = try? fm.contentsOfDirectory(atPath: dir.path), remaining.isEmpty {
+                try? fm.removeItem(at: dir)
+            }
         }
         return restored
     }

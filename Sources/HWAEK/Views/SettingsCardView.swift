@@ -88,7 +88,7 @@ struct SettingsCardView: View {
                 .onChange(of: vm.routineConfig.includeOldClutter) { _, _ in vm.updateRoutineConfig() }
 
                 Toggle(isOn: $vm.routineConfig.autoTidyDesktop) {
-                    Text(l.t("바탕화면 파일 ‘홱 정리함’으로 모으기", "Gather Desktop files into dated folder"))
+                    Text(l.t("바탕화면 파일 형식별 자동 폴더링", "Auto-sort Desktop files by type"))
                         .font(.system(size: 10.5, weight: .medium, design: .rounded))
                         .foregroundStyle(ClayColors.textPrimary)
                 }

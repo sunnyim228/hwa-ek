@@ -515,7 +515,7 @@ final class HwaekViewModel: ObservableObject {
             var totalFreed: Int64 = 0
             var totalCleaned = 0
             var combinedUndoMoves: [UndoMove] = []
-            var tidyFolderURL: URL? = nil
+            var tidyFolderURLs: [URL] = []
             var parts: [String] = []
 
             if !safeTargets.isEmpty {
@@ -543,7 +543,7 @@ final class HwaekViewModel: ObservableObject {
                     parts.append(self.language.t("바탕화면 \(tidyRes.cleanedCount)개", "\(tidyRes.cleanedCount) Desktop"))
                     if let batch = tidyRes.undoBatch {
                         combinedUndoMoves.append(contentsOf: batch.moves)
-                        tidyFolderURL = batch.createdFolderURL
+                        tidyFolderURLs.append(contentsOf: batch.createdFolderURLs)
                     }
                 }
             }
@@ -601,7 +601,7 @@ final class HwaekViewModel: ObservableObject {
                             "Undo \(combinedUndoMoves.count) moved items"
                         ),
                         moves: combinedUndoMoves,
-                        createdFolderURL: tidyFolderURL
+                        createdFolderURLs: tidyFolderURLs
                     ))
                 }
                 self.onNeedsAttentionChanged?(false)
@@ -634,10 +634,10 @@ final class HwaekViewModel: ObservableObject {
                 if result.cleanedCount > 0 {
                     self.streak = StreakTracker.shared.recordCleanup(freedBytes: 0)
                     self.statusHeadline = self.language.t(
-                        "바탕화면 \(result.cleanedCount)개 폴더로 모았어요",
-                        "Gathered \(result.cleanedCount) files into folder"
+                        result.message,
+                        "Sorted \(result.cleanedCount) Desktop files by type"
                     )
-                    self.showFloatingBadge(self.language.t("바탕화면 \(result.cleanedCount)개 1초 정리", "\(result.cleanedCount) Desktop files tidied"))
+                    self.showFloatingBadge(self.language.t("바탕화면 \(result.cleanedCount)개 형식별 정리!", "\(result.cleanedCount) files auto-sorted!"))
                 } else {
                     self.statusHeadline = self.language.t("바탕화면이 이미 깔끔해요", "Desktop is already tidy")
                 }
@@ -648,7 +648,7 @@ final class HwaekViewModel: ObservableObject {
                 self.registerUndo(UndoBatch(
                     label: self.language.t("바탕화면 \(batch.moves.count)개 원위치", "Restore \(batch.moves.count) Desktop files"),
                     moves: batch.moves,
-                    createdFolderURL: batch.createdFolderURL
+                    createdFolderURLs: batch.createdFolderURLs
                 ))
             }
         }

@@ -93,7 +93,7 @@ enum GumActionDirection: CaseIterable, Equatable {
 
     func pullingHint(for lang: AppLanguage) -> String {
         switch self {
-        case .desktopTidy: return lang.t("바탕화면 1초 폴더 정리!", "1-Sec Desktop Tidy!")
+        case .desktopTidy: return lang.t("바탕화면 형식별 자동 폴더링!", "Auto-Sort Desktop by Type!")
         case .allClean: return lang.t("찌꺼기 한 번에 홱! 청소!", "All-in-One Quick Clean!")
         case .appSpeed: return lang.t("무겁게 켜진 앱 정리!", "Close Heavy Apps!")
         }

@@ -282,13 +282,25 @@ struct UndoBatch: Equatable {
     let id: UUID
     let label: String
     let moves: [UndoMove]
-    let createdFolderURL: URL?
+    let createdFolderURLs: [URL]
 
-    init(id: UUID = UUID(), label: String, moves: [UndoMove], createdFolderURL: URL? = nil) {
+    init(
+        id: UUID = UUID(),
+        label: String,
+        moves: [UndoMove],
+        createdFolderURL: URL? = nil,
+        createdFolderURLs: [URL] = []
+    ) {
         self.id = id
         self.label = label
         self.moves = moves
-        self.createdFolderURL = createdFolderURL
+        if !createdFolderURLs.isEmpty {
+            self.createdFolderURLs = createdFolderURLs
+        } else if let single = createdFolderURL {
+            self.createdFolderURLs = [single]
+        } else {
+            self.createdFolderURLs = []
+        }
     }
 }
 
