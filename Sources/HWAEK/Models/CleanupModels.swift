@@ -250,8 +250,36 @@ struct RunningAppInfo: Identifiable, Hashable {
     let name: String
     let bundleIdentifier: String?
     let memoryBytes: Int64
+    let cpuPercent: Double
+    let processCount: Int
+    let isBackgroundGhost: Bool // Hidden (Cmd+H) OR 0 open windows across all Spaces
+    let isActive: Bool
     let icon: NSImage?
     let appURL: URL?
+
+    init(
+        id: pid_t,
+        name: String,
+        bundleIdentifier: String?,
+        memoryBytes: Int64,
+        cpuPercent: Double = 0,
+        processCount: Int = 1,
+        isBackgroundGhost: Bool = false,
+        isActive: Bool = false,
+        icon: NSImage?,
+        appURL: URL?
+    ) {
+        self.id = id
+        self.name = name
+        self.bundleIdentifier = bundleIdentifier
+        self.memoryBytes = memoryBytes
+        self.cpuPercent = cpuPercent
+        self.processCount = max(1, processCount)
+        self.isBackgroundGhost = isBackgroundGhost
+        self.isActive = isActive
+        self.icon = icon
+        self.appURL = appURL
+    }
 
     func hash(into hasher: inout Hasher) {
         hasher.combine(id)
@@ -259,7 +287,60 @@ struct RunningAppInfo: Identifiable, Hashable {
     }
 
     static func == (lhs: RunningAppInfo, rhs: RunningAppInfo) -> Bool {
-        lhs.id == rhs.id && lhs.memoryBytes == rhs.memoryBytes
+        lhs.id == rhs.id &&
+        lhs.memoryBytes == rhs.memoryBytes &&
+        lhs.processCount == rhs.processCount &&
+        lhs.isBackgroundGhost == rhs.isBackgroundGhost
+    }
+}
+
+struct SystemMemoryStats: Equatable {
+    let totalBytes: Int64
+    let usedBytes: Int64
+    let compressedBytes: Int64
+    let uptimeSeconds: TimeInterval
+
+    var usedRatio: Double {
+        guard totalBytes > 0 else { return 0 }
+        return min(1.0, max(0.0, Double(usedBytes) / Double(totalBytes)))
+    }
+
+    var uptimeDays: Int {
+        Int(uptimeSeconds / 86_400)
+    }
+
+    var isHighPressure: Bool {
+        usedRatio >= 0.84 || compressedBytes >= 4_500 * 1024 * 1024
+    }
+
+    var isElevated: Bool {
+        usedRatio >= 0.72 || compressedBytes >= 2_500 * 1024 * 1024
+    }
+
+    func statusBadge(for lang: AppLanguage) -> String {
+        if isHighPressure { return lang.t("압박 높음", "High Pressure") }
+        if isElevated { return lang.t("조금 답답", "Elevated") }
+        return lang.t("쾌적", "Smooth")
+    }
+
+    func adviceText(for lang: AppLanguage) -> String? {
+        let compGB = Double(compressedBytes) / (1024 * 1024 * 1024)
+        if compGB >= 4.0 && uptimeDays >= 3 {
+            return lang.t(
+                "압축 RAM \(String(format: "%.1f", compGB))GB · \(uptimeDays)일 연속 가동 (앱 종료나 재시동 추천)",
+                "\(String(format: "%.1f", compGB))GB compressed · \(uptimeDays)d uptime (quit apps or restart)"
+            )
+        }
+        if isHighPressure {
+            return lang.t("메모리가 꽉 찼어요 · 아래 무거운 앱을 종료해 보세요", "RAM is tight · quit heavy apps below")
+        }
+        if compGB >= 2.5 {
+            return lang.t(
+                "압축 메모리 \(String(format: "%.1f", compGB))GB 누적 · 안 쓰는 앱 정리 추천",
+                "\(String(format: "%.1f", compGB))GB compressed RAM · closing unused apps helps"
+            )
+        }
+        return nil
     }
 }
 

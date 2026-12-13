@@ -191,6 +191,32 @@ struct VerifyRunner {
               tidyRes.cleanedCount == samples.count && allSortedCorrectly && folderUntouched && tidyUndoOK,
               tidyRes.message)
 
+        // 13. Process-Tree RAM & CPU Aggregator (Main + Descendants + launchd-reparented Helpers, Zero Double-Count)
+        let mockProcs: [MemoryMonitor.ProcRow] = [
+            .init(pid: 100, ppid: 1, cpuPercent: 5.0, rssBytes: 200 * 1024 * 1024, commPath: "/Applications/Chrome.app/Contents/MacOS/Chrome"),
+            .init(pid: 101, ppid: 100, cpuPercent: 12.5, rssBytes: 450 * 1024 * 1024, commPath: "/Applications/Chrome.app/Contents/Helpers/Renderer"),
+            .init(pid: 102, ppid: 1, cpuPercent: 4.5, rssBytes: 350 * 1024 * 1024, commPath: "/Applications/Chrome.app/Contents/Helpers/GPU"),
+            .init(pid: 103, ppid: 102, cpuPercent: 1.0, rssBytes: 100 * 1024 * 1024, commPath: "/usr/libexec/helper_worker"),
+            .init(pid: 200, ppid: 1, cpuPercent: 2.0, rssBytes: 150 * 1024 * 1024, commPath: "/Applications/Notes.app/Contents/MacOS/Notes")
+        ]
+        let agg = MemoryMonitor.aggregateProcessFootprints(
+            apps: [(100, "/Applications/Chrome.app/"), (200, "/Applications/Notes.app/")],
+            processes: mockProcs
+        )
+        let chromeFP = agg[100]
+        let expectedChromeRAM: Int64 = (200 + 450 + 350 + 100) * 1024 * 1024
+        check("Process-tree aggregator sums main + child + bundle helpers accurately",
+              chromeFP?.memoryBytes == expectedChromeRAM &&
+              chromeFP?.processCount == 4 &&
+              abs((chromeFP?.cpuPercent ?? 0) - 23.0) < 0.01,
+              "RAM=\(ByteCountFormatter.hwaekString(chromeFP?.memoryBytes ?? 0)), procs=\(chromeFP?.processCount ?? 0), CPU=\(chromeFP?.cpuPercent ?? 0)%")
+
+        // 14. Live SystemMemoryStats via Mach host_statistics64
+        let mem = MemoryMonitor.shared.readSystemMemoryStats()
+        check("SystemMemoryStats reads live macOS physical RAM & compressed memory",
+              mem.totalBytes > 0 && mem.usedBytes > 0 && mem.usedBytes <= mem.totalBytes,
+              "used=\(ByteCountFormatter.hwaekString(mem.usedBytes)) / total=\(ByteCountFormatter.hwaekString(mem.totalBytes)), compressed=\(ByteCountFormatter.hwaekString(mem.compressedBytes))")
+
         print("\nSummary: \(passed) passed, \(failed) failed")
         exit(failed == 0 ? 0 : 1)
     }

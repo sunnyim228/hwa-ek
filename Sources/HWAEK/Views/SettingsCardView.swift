@@ -98,7 +98,7 @@ struct SettingsCardView: View {
                 .onChange(of: vm.routineConfig.autoTidyDesktop) { _, _ in vm.updateRoutineConfig() }
 
                 Toggle(isOn: $vm.routineConfig.autoQuitHiddenHeavyApps) {
-                    Text(l.t("숨겨둔(⌘H) 무거운 앱 자동 종료", "Auto-quit hidden (⌘H) heavy apps"))
+                    Text(l.t("창 없는·숨겨둔 무거운 앱 자동 종료", "Auto-quit idle (0-window / hidden) apps"))
                         .font(.system(size: 10.5, weight: .medium, design: .rounded))
                         .foregroundStyle(ClayColors.textPrimary)
                 }

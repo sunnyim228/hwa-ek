@@ -8,6 +8,7 @@ final class HwaekViewModel: ObservableObject {
     @Published var mood: BotMood = .scanning
     @Published var itemsByCategory: [CleanupCategory: [CleanableItem]] = [:]
     @Published var heavyApps: [RunningAppInfo] = []
+    @Published var memoryStats: SystemMemoryStats = MemoryMonitor.shared.readSystemMemoryStats()
     @Published var disk: DiskOverview = DiskOverview(totalBytes: 0, availableBytes: 0)
     @Published var battery: BatteryStatus = BatteryStatus(
         hasBattery: true, percentage: 100, isPluggedIn: false, isCharging: false,
@@ -216,9 +217,12 @@ final class HwaekViewModel: ObservableObject {
             async let batTask = Task.detached(priority: .utility) {
                 BatteryMonitor.shared.currentStatus()
             }.value
+            async let memTask = Task.detached(priority: .utility) {
+                MemoryMonitor.shared.readSystemMemoryStats()
+            }.value
             async let heavyTask = MemoryMonitor.shared.fetchHeavyAppsAsync()
 
-            let (bundle, diskInfo, batInfo, heavy) = await (bundleTask, diskTask, batTask, heavyTask)
+            let (bundle, diskInfo, batInfo, memInfo, heavy) = await (bundleTask, diskTask, batTask, memTask, heavyTask)
 
             self.itemsByCategory = bundle.itemsByCategory
             self.hasPermissionWarning = bundle.hasPermissionWarning
@@ -226,6 +230,7 @@ final class HwaekViewModel: ObservableObject {
             self.ignoredItemsCount = FileScanner.ignoredPathsCount()
             self.disk = diskInfo
             self.battery = batInfo
+            self.memoryStats = memInfo
             self.heavyApps = heavy
             self.streak = StreakTracker.shared.currentStats()
             self.isBusy = false
@@ -257,9 +262,13 @@ final class HwaekViewModel: ObservableObject {
             async let batTask = Task.detached(priority: .utility) {
                 BatteryMonitor.shared.currentStatus()
             }.value
-            let (heavy, bat) = await (heavyTask, batTask)
+            async let memTask = Task.detached(priority: .utility) {
+                MemoryMonitor.shared.readSystemMemoryStats()
+            }.value
+            let (heavy, bat, mem) = await (heavyTask, batTask, memTask)
             self.heavyApps = heavy
             self.battery = bat
+            self.memoryStats = mem
         }
     }
 
@@ -750,7 +759,7 @@ final class HwaekViewModel: ObservableObject {
         }
     }
 
-    // MARK: - ↘ App Speed Boost (3-Way Down-Right Pull!)
+    // MARK: - ↗ App Speed Boost (2 o'clock Pull!)
 
     func boostAppSpeedNow() {
         guard !isBusy else { return }
@@ -758,17 +767,23 @@ final class HwaekViewModel: ObservableObject {
         triggerHaptic(.alignment)
 
         Task {
-            let (closedApps, freedRAM) = MemoryMonitor.shared.terminateHiddenHeavyApps()
+            let preloaded = await MemoryMonitor.shared.fetchHeavyAppsAsync()
+            let (closedApps, freedRAM, _) = MemoryMonitor.shared.terminateBackgroundGhostApps(from: preloaded)
             if closedApps > 0 {
-                try? await Task.sleep(nanoseconds: 450_000_000)
+                try? await Task.sleep(nanoseconds: 650_000_000)
             }
-            let refreshed = await MemoryMonitor.shared.fetchHeavyAppsAsync()
-            let bat = await Task.detached(priority: .utility) {
+            async let heavyTask = MemoryMonitor.shared.fetchHeavyAppsAsync()
+            async let batTask = Task.detached(priority: .utility) {
                 BatteryMonitor.shared.currentStatus()
             }.value
+            async let memTask = Task.detached(priority: .utility) {
+                MemoryMonitor.shared.readSystemMemoryStats()
+            }.value
+            let (refreshed, bat, mem) = await (heavyTask, batTask, memTask)
 
             self.heavyApps = refreshed
             self.battery = bat
+            self.memoryStats = mem
             self.isBusy = false
 
             if closedApps > 0 {
@@ -778,9 +793,13 @@ final class HwaekViewModel: ObservableObject {
                 withAnimation(.spring(response: 0.34, dampingFraction: 0.78)) {
                     self.mood = .clean
                     self.statusHeadline = self.language.t(
-                        "숨겨둔 앱 \(closedApps)개 정리 (\(ramStr))",
-                        "Quit \(closedApps) hidden app(s) (\(ramStr))"
+                        "창 없는 앱 \(closedApps)개 정리 (\(ramStr))",
+                        "Quit \(closedApps) background app(s) (\(ramStr))"
                     )
+                }
+                if mem.isHighPressure {
+                    self.showUnusedAppsSegment = false
+                    self.selectTab(.apps)
                 }
             } else {
                 NSSound(named: "Tink")?.play()
@@ -806,15 +825,21 @@ final class HwaekViewModel: ObservableObject {
         triggerHaptic(.alignment)
         NSSound(named: "Pop")?.play()
         if ok {
+            let ramStr = ByteCountFormatter.hwaekString(app.memoryBytes)
             withAnimation(.spring(response: 0.34, dampingFraction: 0.86)) {
                 heavyApps.removeAll { $0.id == app.id }
-                statusHeadline = language.t("\(app.name) 종료했어요", "Quit \(app.name)")
+                statusHeadline = language.t("\(app.name) 종료 (\(ramStr) 확보)", "Quit \(app.name) (freed \(ramStr))")
             }
             Task {
-                try? await Task.sleep(nanoseconds: 700_000_000)
-                let refreshed = await MemoryMonitor.shared.fetchHeavyAppsAsync()
+                try? await Task.sleep(nanoseconds: 750_000_000)
+                async let heavyTask = MemoryMonitor.shared.fetchHeavyAppsAsync()
+                async let memTask = Task.detached(priority: .utility) {
+                    MemoryMonitor.shared.readSystemMemoryStats()
+                }.value
+                let (refreshed, mem) = await (heavyTask, memTask)
                 withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
                     self.heavyApps = refreshed
+                    self.memoryStats = mem
                 }
             }
         } else {
