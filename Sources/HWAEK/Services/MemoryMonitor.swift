@@ -308,16 +308,17 @@ final class MemoryMonitor: Sendable {
         process.arguments = ["-axo", "pid=,ppid=,pcpu=,rss=,comm="]
         let pipe = Pipe()
         process.standardOutput = pipe
-        process.standardError = Pipe()
+        process.standardError = FileHandle.nullDevice
 
         do {
             try process.run()
-            process.waitUntilExit()
         } catch {
             return []
         }
 
+        // CRITICAL: Drain stdout BEFORE waitUntilExit() so >64KB `ps -axo` output NEVER deadlocks the pipe buffer!
         let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
         guard let output = String(data: data, encoding: .utf8) else { return [] }
 
         var rows: [ProcRow] = []
