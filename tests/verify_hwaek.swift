@@ -217,6 +217,74 @@ struct VerifyRunner {
               mem.totalBytes > 0 && mem.usedBytes > 0 && mem.usedBytes <= mem.totalBytes,
               "used=\(ByteCountFormatter.hwaekString(mem.usedBytes)) / total=\(ByteCountFormatter.hwaekString(mem.totalBytes)), compressed=\(ByteCountFormatter.hwaekString(mem.compressedBytes))")
 
+        // 15. StartupAgentService Safety: Hides Apple/HWAEK, Protects AlDente, Reversible Pause/Restore (Zero Deletion!)
+        let mockAgentsDir = tempRoot.appendingPathComponent("LaunchAgents")
+        try? fm.createDirectory(at: mockAgentsDir, withIntermediateDirectories: true)
+        func writePlist(_ fileName: String, label: String) {
+            let dict: [String: Any] = ["Label": label, "Program": "/usr/bin/true"]
+            if let data = try? PropertyListSerialization.data(fromPropertyList: dict, format: .xml, options: 0) {
+                try? data.write(to: mockAgentsDir.appendingPathComponent(fileName))
+            }
+        }
+        writePlist("com.apple.system.plist", label: "com.apple.system")
+        writePlist("com.hwaek.morning.plist", label: "com.hwaek.morning")
+        writePlist("com.apphousekitchen.aldente.plist", label: "com.apphousekitchen.aldente")
+        writePlist("com.example.updater.plist", label: "com.example.updater")
+
+        let scannedAgents = StartupAgentService.shared.scanUserLaunchAgents(in: mockAgentsDir)
+        let hidesAppleAndHwaek = !scannedAgents.contains { $0.label.hasPrefix("com.apple.") || $0.label.hasPrefix("com.hwaek.") }
+        let protectsAldente = scannedAgents.first { $0.label.hasPrefix("com.apphousekitchen.") }?.isProtected == true
+        var toggleRoundTripOK = false
+        if let updater = scannedAgents.first(where: { $0.label == "com.example.updater" }) {
+            let disabledOK = StartupAgentService.shared.setEnabled(false, for: updater, runLaunchctl: false)
+            let disabledList = StartupAgentService.shared.scanUserLaunchAgents(in: mockAgentsDir)
+            let nowPaused = disabledList.first { $0.label == "com.example.updater" }
+            let fileStillExists = nowPaused != nil && fm.fileExists(atPath: nowPaused!.plistURL.path)
+            var reenabledOK = false
+            if let paused = nowPaused {
+                reenabledOK = StartupAgentService.shared.setEnabled(true, for: paused, runLaunchctl: false)
+            }
+            let finalList = StartupAgentService.shared.scanUserLaunchAgents(in: mockAgentsDir)
+            let restoredEnabled = finalList.first { $0.label == "com.example.updater" }?.isEnabled == true
+            toggleRoundTripOK = disabledOK && (nowPaused?.isEnabled == false) && fileStillExists && reenabledOK && restoredEnabled
+        }
+        check("StartupAgentService protects Apple/AlDente & toggles reversibly without deleting plists",
+              hidesAppleAndHwaek && protectsAldente && toggleRoundTripOK)
+
+        // 16. Orphaned Leftover Scanner: Strict Zero-False-Positive Safety Check
+        let mockLib = tempRoot.appendingPathComponent("MockLibrary")
+        let savedState = mockLib.appendingPathComponent("Saved Application State")
+        let httpDir = mockLib.appendingPathComponent("HTTPStorages")
+        try? fm.createDirectory(at: savedState, withIntermediateDirectories: true)
+        try? fm.createDirectory(at: httpDir, withIntermediateDirectories: true)
+
+        let bigDummy = Data(repeating: 0x41, count: 700 * 1024) // 700KB
+        func makeStateDir(_ base: URL, _ name: String) {
+            let d = base.appendingPathComponent(name)
+            try? fm.createDirectory(at: d, withIntermediateDirectories: true)
+            try? bigDummy.write(to: d.appendingPathComponent("data.bin"))
+        }
+        makeStateDir(savedState, "com.removed.oldapp.savedState")     // TRUE orphan -> should detect
+        makeStateDir(httpDir, "com.installed.myapp")                  // Installed -> MUST NOT detect
+        makeStateDir(httpDir, "com.installed.myapp.helper")           // Helper of installed -> MUST NOT detect
+        makeStateDir(savedState, "com.apple.Safari.savedState")       // Apple -> MUST NOT detect
+        makeStateDir(httpDir, "com.google.Chrome")                    // Protected ecosystem -> MUST NOT detect
+
+        let mockOrphans = FileScanner.shared.scanOrphanedLeftovers(
+            inLibraryURL: mockLib,
+            installedBundleIDs: ["com.installed.myapp"]
+        )
+        check("Orphaned leftover scanner detects removed app state & protects installed/Apple/vendor apps",
+              mockOrphans.count == 1 && mockOrphans[0].url.lastPathComponent == "com.removed.oldapp.savedState",
+              "detected=\(mockOrphans.map { $0.url.lastPathComponent })")
+
+        // 17. Live Read-Only Audit on Real ~/Library/LaunchAgents (Verify clean parsing & 0 Apple exposure)
+        let realAgents = StartupAgentService.shared.scanUserLaunchAgents()
+        let realHasApple = realAgents.contains { $0.label.lowercased().hasPrefix("com.apple.") }
+        check("Live ~/Library/LaunchAgents scan parses safely with zero Apple system exposure",
+              !realHasApple,
+              "found \(realAgents.count) user agents: \(realAgents.prefix(5).map { $0.displayName }.joined(separator: ", "))")
+
         print("\nSummary: \(passed) passed, \(failed) failed")
         exit(failed == 0 ? 0 : 1)
     }

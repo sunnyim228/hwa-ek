@@ -8,6 +8,7 @@ final class HwaekViewModel: ObservableObject {
     @Published var mood: BotMood = .scanning
     @Published var itemsByCategory: [CleanupCategory: [CleanableItem]] = [:]
     @Published var heavyApps: [RunningAppInfo] = []
+    @Published var startupAgents: [StartupAgentInfo] = []
     @Published var memoryStats: SystemMemoryStats = MemoryMonitor.shared.readSystemMemoryStats()
     @Published var disk: DiskOverview = DiskOverview(totalBytes: 0, availableBytes: 0)
     @Published var battery: BatteryStatus = BatteryStatus(
@@ -27,7 +28,7 @@ final class HwaekViewModel: ObservableObject {
     @Published var greetingPose: BotMood = .clean
     @Published var activeTab: DrawerTab = .files
     @Published var showAllInTab: Bool = false
-    @Published var showUnusedAppsSegment: Bool = false
+    @Published var appsSubSegment: Int = 0 // 0 = Running Now, 1 = Startup Agents, 2 = Unused 30d+
     @Published var showSettings: Bool = false
     @Published var isPinned: Bool = false
 
@@ -220,9 +221,12 @@ final class HwaekViewModel: ObservableObject {
             async let memTask = Task.detached(priority: .utility) {
                 MemoryMonitor.shared.readSystemMemoryStats()
             }.value
+            async let agentsTask = Task.detached(priority: .utility) {
+                StartupAgentService.shared.scanUserLaunchAgents()
+            }.value
             async let heavyTask = MemoryMonitor.shared.fetchHeavyAppsAsync()
 
-            let (bundle, diskInfo, batInfo, memInfo, heavy) = await (bundleTask, diskTask, batTask, memTask, heavyTask)
+            let (bundle, diskInfo, batInfo, memInfo, agents, heavy) = await (bundleTask, diskTask, batTask, memTask, agentsTask, heavyTask)
 
             self.itemsByCategory = bundle.itemsByCategory
             self.hasPermissionWarning = bundle.hasPermissionWarning
@@ -231,6 +235,7 @@ final class HwaekViewModel: ObservableObject {
             self.disk = diskInfo
             self.battery = batInfo
             self.memoryStats = memInfo
+            self.startupAgents = agents
             self.heavyApps = heavy
             self.streak = StreakTracker.shared.currentStats()
             self.isBusy = false
@@ -265,10 +270,14 @@ final class HwaekViewModel: ObservableObject {
             async let memTask = Task.detached(priority: .utility) {
                 MemoryMonitor.shared.readSystemMemoryStats()
             }.value
-            let (heavy, bat, mem) = await (heavyTask, batTask, memTask)
+            async let agentsTask = Task.detached(priority: .utility) {
+                StartupAgentService.shared.scanUserLaunchAgents()
+            }.value
+            let (heavy, bat, mem, agents) = await (heavyTask, batTask, memTask, agentsTask)
             self.heavyApps = heavy
             self.battery = bat
             self.memoryStats = mem
+            self.startupAgents = agents
         }
     }
 
@@ -798,12 +807,12 @@ final class HwaekViewModel: ObservableObject {
                     )
                 }
                 if mem.isHighPressure {
-                    self.showUnusedAppsSegment = false
+                    self.appsSubSegment = 0
                     self.selectTab(.apps)
                 }
             } else {
                 NSSound(named: "Tink")?.play()
-                self.showUnusedAppsSegment = false
+                self.appsSubSegment = 0
                 self.selectTab(.apps)
                 if let top = refreshed.first {
                     let topStr = ByteCountFormatter.hwaekString(top.memoryBytes)
@@ -844,6 +853,36 @@ final class HwaekViewModel: ObservableObject {
             }
         } else {
             statusHeadline = language.t("앱에서 저장 확인 필요", "Check app to save first")
+        }
+    }
+
+    // MARK: - Safe Reversible User LaunchAgent Toggle
+
+    func toggleStartupAgent(_ agent: StartupAgentInfo) {
+        guard !agent.isProtected, !isBusy else { return }
+        let nextEnabled = !agent.isEnabled
+        triggerHaptic(.alignment)
+
+        Task {
+            let ok = await Task.detached(priority: .userInitiated) {
+                StartupAgentService.shared.setEnabled(nextEnabled, for: agent)
+            }.value
+            let refreshed = await Task.detached(priority: .utility) {
+                StartupAgentService.shared.scanUserLaunchAgents()
+            }.value
+
+            withAnimation(.spring(response: 0.28, dampingFraction: 0.84)) {
+                self.startupAgents = refreshed
+                if ok {
+                    NSSound(named: nextEnabled ? "Tink" : "Pop")?.play()
+                    self.statusHeadline = nextEnabled
+                        ? self.language.t("\(agent.title(for: self.language)) 자동 실행 복원", "Restored \(agent.title(for: self.language))")
+                        : self.language.t("\(agent.title(for: self.language)) 자동 실행 중지", "Paused \(agent.title(for: self.language))")
+                } else {
+                    NSSound(named: "Basso")?.play()
+                    self.statusHeadline = self.language.t("변경 권한이 필요해요", "Permission needed to update")
+                }
+            }
         }
     }
 

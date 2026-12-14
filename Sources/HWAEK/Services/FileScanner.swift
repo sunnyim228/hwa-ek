@@ -1,4 +1,5 @@
 import Foundation
+import AppKit
 import CoreServices
 
 final class FileScanner: Sendable {
@@ -173,7 +174,10 @@ final class FileScanner: Sendable {
             ("pnpm 스토어 캐시", "pnpm Cache", "Library/pnpm/store"),
             ("Yarn 패키지 캐시", "Yarn Cache", "Library/Caches/Yarn"),
             ("pip 패키지 캐시", "Python pip Cache", "Library/Caches/pip"),
+            ("pip 홈 캐시", "Python pip Cache", ".cache/pip"),
             ("uv 패키지 캐시", "Python uv Cache", "Library/Caches/uv"),
+            ("uv 홈 캐시", "Python uv Cache", ".cache/uv"),
+            ("Go 빌드 캐시", "Go Build Cache", ".cache/go-build"),
             ("CocoaPods 캐시", "CocoaPods Cache", "Library/Caches/CocoaPods"),
             ("SwiftPM 패키지 캐시", "SwiftPM Cache", "Library/Caches/org.swift.swiftpm"),
             ("Gradle 빌드 캐시", "Gradle Cache", ".gradle/caches"),
@@ -315,6 +319,19 @@ final class FileScanner: Sendable {
             ("Figma GPU 캐시", "Figma GPU Cache", "Library/Application Support/Figma/GPUCache"),
             ("Cursor 캐시", "Cursor Cache", "Library/Application Support/Cursor/CachedData"),
             ("Cursor 코드 캐시", "Cursor Code Cache", "Library/Application Support/Cursor/Code Cache"),
+            ("Claude 웹 캐시", "Claude Web Cache", "Library/Application Support/Claude/Cache"),
+            ("Claude 코드 캐시", "Claude Code Cache", "Library/Application Support/Claude/Code Cache"),
+            ("Claude GPU 캐시", "Claude GPU Cache", "Library/Application Support/Claude/GPUCache"),
+            ("Claude 서비스워커 캐시", "Claude SW Cache", "Library/Application Support/Claude/Service Worker/CacheStorage"),
+            ("Antigravity 캐시", "Antigravity Cache", "Library/Application Support/Antigravity/Cache"),
+            ("Antigravity 코드 캐시", "Antigravity Code Cache", "Library/Application Support/Antigravity/Code Cache"),
+            ("Antigravity GPU 캐시", "Antigravity GPU Cache", "Library/Application Support/Antigravity/GPUCache"),
+            ("Antigravity 캐시 데이터", "Antigravity CachedData", "Library/Application Support/Antigravity/CachedData"),
+            ("ChatGPT 캐시", "ChatGPT Cache", "Library/Application Support/com.openai.chat/Cache"),
+            ("Muse 캐시", "Muse Cache", "Library/Application Support/Muse/Cache"),
+            ("Muse GPU 캐시", "Muse GPU Cache", "Library/Application Support/Muse/GPUCache"),
+            ("Linear 캐시", "Linear Cache", "Library/Application Support/Linear/Cache"),
+            ("Raycast 캐시", "Raycast Cache", "Library/Application Support/com.raycast.macos/Cache"),
             ("Spotify 스트리밍 캐시", "Spotify Stream Cache", "Library/Application Support/Spotify/PersistentCache"),
             ("Zoom 임시 캐시", "Zoom Cache", "Library/Application Support/zoom.us/data")
         ]
@@ -387,6 +404,13 @@ final class FileScanner: Sendable {
                     isSelected: true
                 ))
             }
+        }
+
+        // E2) Ultra-Safe Orphaned Leftovers of Uninstalled Apps (State/HTTP/WebKit reverse-DNS ONLY -> Trash + 1-click Undo!)
+        let orphans = scanOrphanedLeftovers(inLibraryURL: home.appendingPathComponent("Library"))
+        for orphan in orphans {
+            guard claimSafePath(orphan.url) else { continue }
+            items.append(orphan)
         }
 
         // F) Smart One-Tap Routine Clutter (Verified Duplicate Downloads, 30d+ Archives, 7d+ Screenshots)
@@ -714,8 +738,174 @@ final class FileScanner: Sendable {
             walkFolder(target.url, label: target.label, labelEn: target.labelEn, depth: 0)
         }
 
+        // Hidden Space Hogs (Read-only discovery in Big Files tab — NEVER auto-deleted!)
+        // 1. Old iPhone / iPad Local Backups (>= 50MB)
+        let mobileSync = home.appendingPathComponent("Library/Application Support/MobileSync/Backup")
+        if let backups = try? fm.contentsOfDirectory(at: mobileSync, includingPropertiesForKeys: [.contentModificationDateKey], options: [.skipsHiddenFiles]) {
+            for b in backups {
+                guard !promotedPaths.contains(b.standardizedFileURL.path) else { continue }
+                let size = directorySize(at: b, maxDepth: 2)
+                guard size >= 50 * 1024 * 1024 else { continue }
+                let mod = modificationDate(of: b)
+                items.append(CleanableItem(
+                    url: b,
+                    name: "아이폰·아이패드 백업",
+                    nameEn: "iPhone / iPad Backup",
+                    subtitle: "옛날 기기 로컬 백업 · \(relativeAgeText(mod))",
+                    subtitleEn: "Local device backup · \(relativeAgeTextEn(mod))",
+                    sizeBytes: size,
+                    modifiedDate: mod,
+                    category: .documents,
+                    isSelected: false
+                ))
+            }
+        }
+
+        // 2. Large iMessage Attachments (>= 25MB)
+        let msgAttachments = home.appendingPathComponent("Library/Messages/Attachments")
+        if fm.fileExists(atPath: msgAttachments.path),
+           let enumerator = fm.enumerator(
+               at: msgAttachments,
+               includingPropertiesForKeys: [.fileSizeKey, .contentModificationDateKey, .isRegularFileKey],
+               options: [.skipsHiddenFiles, .skipsPackageDescendants]
+           ) {
+            var scanned = 0
+            while let url = enumerator.nextObject() as? URL, scanned < 4000 {
+                scanned += 1
+                guard !promotedPaths.contains(url.standardizedFileURL.path) else { continue }
+                guard let vals = try? url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey, .contentModificationDateKey]),
+                      vals.isRegularFile == true,
+                      let size = vals.fileSize, size >= 25 * 1024 * 1024 else { continue }
+                let mod = vals.contentModificationDate
+                items.append(CleanableItem(
+                    url: url,
+                    name: url.lastPathComponent,
+                    subtitle: "메시지 첨부파일 · \(relativeAgeText(mod))",
+                    subtitleEn: "Messages Attachment · \(relativeAgeTextEn(mod))",
+                    sizeBytes: Int64(size),
+                    modifiedDate: mod,
+                    category: .documents,
+                    isSelected: false
+                ))
+            }
+        }
+
         items.sort { $0.sizeBytes > $1.sizeBytes }
         return (Array(items.prefix(30)), warn)
+    }
+
+    /// Ultra-safe Orphaned Leftover scanner:
+    /// ONLY scans reverse-DNS bundle-ID state/HTTP/WebKit folders that do NOT belong to any
+    /// installed app, running app, or protected vendor. Always Trash-first with 1-click Undo!
+    func scanOrphanedLeftovers(
+        inLibraryURL libraryURL: URL,
+        installedBundleIDs overrideInstalled: Set<String>? = nil
+    ) -> [CleanableItem] {
+        let fm = FileManager.default
+        let installed = overrideInstalled ?? collectAllInstalledBundleIDs()
+        guard !installed.isEmpty else { return [] }
+
+        let protectedVendors: [String] = [
+            "com.apple.", "com.google.", "com.microsoft.", "com.adobe.",
+            "com.hwaek.", "com.apphousekitchen.", "com.1password.", "com.agilebits.",
+            "org.mozilla.", "com.github.", "com.jetbrains."
+        ]
+        let validTLDPrefixes = ["com.", "org.", "io.", "net.", "app.", "co.", "me.", "kr.", "jp.", "at.", "de.", "dev.", "ai."]
+
+        let targets: [(subpath: String, stripSuffix: String, koKind: String, enKind: String)] = [
+            ("Saved Application State", ".savedState", "창 상태 찌꺼기", "Saved State"),
+            ("HTTPStorages", "", "네트워크 캐시 찌꺼기", "HTTP Storage"),
+            ("WebKit", "", "웹킷 캐시 찌꺼기", "WebKit Cache")
+        ]
+
+        var orphans: [CleanableItem] = []
+        for target in targets {
+            let dir = libraryURL.appendingPathComponent(target.subpath)
+            guard let entries = try? fm.contentsOfDirectory(
+                at: dir,
+                includingPropertiesForKeys: [.contentModificationDateKey],
+                options: [.skipsHiddenFiles]
+            ) else { continue }
+
+            for entry in entries {
+                let name = entry.lastPathComponent
+                let rawID: String
+                if !target.stripSuffix.isEmpty {
+                    guard name.hasSuffix(target.stripSuffix) else { continue }
+                    rawID = String(name.dropLast(target.stripSuffix.count))
+                } else {
+                    rawID = name
+                }
+
+                let lowID = rawID.lowercased()
+                // Strict reverse-DNS filter (at least 2 dots, e.g. com.vendor.app)
+                guard validTLDPrefixes.contains(where: { lowID.hasPrefix($0) }),
+                      lowID.split(separator: ".").count >= 3 else { continue }
+                // Strictly protect Apple & major multi-product ecosystems
+                if protectedVendors.contains(where: { lowID.hasPrefix($0) }) { continue }
+
+                // Check exact match OR prefix match (e.g. helper bundle ID of an installed app!)
+                let isInstalled = installed.contains { inst in
+                    lowID == inst || lowID.hasPrefix(inst + ".") || inst.hasPrefix(lowID + ".")
+                }
+                guard !isInstalled else { continue }
+
+                let size = fileOrDirectorySize(at: entry)
+                guard size >= 512 * 1024 else { continue } // >= 512KB meaningful orphan
+
+                let friendly = friendlyCacheName(rawID)
+                orphans.append(CleanableItem(
+                    url: entry,
+                    name: "\(friendly) (\(target.koKind))",
+                    nameEn: "\(friendly) (\(target.enKind))",
+                    subtitle: "이미 삭제된 앱의 남은 상태·캐시 (휴지통 이동)",
+                    subtitleEn: "Leftover cache from removed app (Trash-safe)",
+                    sizeBytes: size,
+                    modifiedDate: modificationDate(of: entry),
+                    category: .safeJunk,
+                    safeJunkKind: .orphanedLeftover,
+                    isSelected: true
+                ))
+            }
+        }
+
+        orphans.sort { $0.sizeBytes > $1.sizeBytes }
+        return Array(orphans.prefix(15))
+    }
+
+    private func collectAllInstalledBundleIDs() -> Set<String> {
+        let fm = FileManager.default
+        let home = fm.homeDirectoryForCurrentUser
+        let roots = [
+            URL(fileURLWithPath: "/Applications"),
+            URL(fileURLWithPath: "/Applications/Utilities"),
+            URL(fileURLWithPath: "/System/Applications"),
+            URL(fileURLWithPath: "/System/Library/CoreServices"),
+            home.appendingPathComponent("Applications")
+        ]
+        var ids = Set<String>()
+
+        func inspectDir(_ dir: URL, depth: Int) {
+            guard depth <= 1,
+                  let entries = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsHiddenFiles]) else { return }
+            for entry in entries {
+                if entry.pathExtension.lowercased() == "app" {
+                    if let bid = Bundle(url: entry)?.bundleIdentifier?.lowercased(), !bid.isEmpty {
+                        ids.insert(bid)
+                    }
+                } else if depth == 0,
+                          (try? entry.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true {
+                    inspectDir(entry, depth: 1)
+                }
+            }
+        }
+        for r in roots { inspectDir(r, depth: 0) }
+        for app in NSWorkspace.shared.runningApplications {
+            if let bid = app.bundleIdentifier?.lowercased(), !bid.isEmpty {
+                ids.insert(bid)
+            }
+        }
+        return ids
     }
 
     // MARK: - 5. Unused Apps + Verified Library Leftovers

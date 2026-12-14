@@ -14,6 +14,15 @@ final class MemoryMonitor: Sendable {
         "com.hwaek.app"
     ]
 
+    private let protectedBundlePrefixes: [String] = [
+        "com.apphousekitchen." // AlDente battery protection — never quit!
+    ]
+
+    private func isProtectedApp(_ app: NSRunningApplication) -> Bool {
+        guard let bid = app.bundleIdentifier?.lowercased() else { return false }
+        return protectedBundles.contains(bid) || protectedBundlePrefixes.contains { bid.hasPrefix($0) }
+    }
+
     struct ProcRow: Sendable {
         let pid: pid_t
         let ppid: pid_t
@@ -97,7 +106,7 @@ final class MemoryMonitor: Sendable {
                 app.activationPolicy == .regular &&
                 app.processIdentifier != selfPID &&
                 !app.isTerminated &&
-                !(app.bundleIdentifier.map { self.protectedBundles.contains($0) } ?? false)
+                !self.isProtectedApp(app)
             }
             var snaps: [Snapshot] = []
             var icons: [pid_t: NSImage] = [:]
@@ -163,7 +172,7 @@ final class MemoryMonitor: Sendable {
             app.activationPolicy == .regular &&
             app.processIdentifier != selfPID &&
             !app.isTerminated &&
-            !(app.bundleIdentifier.map { protectedBundles.contains($0) } ?? false)
+            !isProtectedApp(app)
         }
         guard !running.isEmpty else { return [] }
 

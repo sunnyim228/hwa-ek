@@ -10,17 +10,17 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Release-v1.2.0-FF4484?style=flat-square" alt="v1.2.0" />
+  <img src="https://img.shields.io/badge/Release-v1.3.0-FF4484?style=flat-square" alt="v1.3.0" />
   <img src="https://img.shields.io/badge/macOS-14%2B%20Apple%20Silicon-111111?style=flat-square&logo=apple" alt="macOS 14+" />
   <img src="https://img.shields.io/badge/Pure%20Swift-AppKit%20%2B%20CoreAnimation-FF6B4A?style=flat-square&logo=swift&logoColor=white" alt="Pure Swift" />
   <img src="https://img.shields.io/badge/Size-~10MB%20(DMG)-16C993?style=flat-square" alt="10MB" />
-  <img src="https://img.shields.io/badge/Safety-15%2F15%20Verified%20%C2%B7%20AlDente%20Safe-F59C2E?style=flat-square" alt="Safety Verified" />
+  <img src="https://img.shields.io/badge/Safety-18%2F18%20Verified%20%C2%B7%20AlDente%20Safe-F59C2E?style=flat-square" alt="Safety Verified" />
   <img src="https://img.shields.io/badge/License-MIT%20(Free%20Forever)-3B82F6?style=flat-square" alt="MIT License" />
 </p>
 
 <p align="center">
   <a href="https://sunnyim228.github.io/hwa-ek/"><strong>🌐 브라우저에서 바로 당겨보기 (라이브 랜딩페이지)</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/sunnyim228/hwa-ek/releases/latest"><strong>📦 무료 다운로드 v1.2.0 (.dmg)</strong></a>
+  <a href="https://github.com/sunnyim228/hwa-ek/releases/latest"><strong>📦 무료 다운로드 v1.3.0 (.dmg)</strong></a>
 </p>
 
 <p align="center">
@@ -48,13 +48,12 @@
 
 ---
 
-## 🆕 v1.2.0 업데이트 하이라이트
+## 🆕 v1.3.0 업데이트 하이라이트
 
-- **진짜 느림 해결 엔진 (전체 프로세스 트리 RAM·CPU 합산 + 창 없는 앱 자동 정리)**:
-  - Chrome·Claude·Slack·VS Code·Muse처럼 수십 개 자식 Helper/Renderer를 띄우는 앱의 **실제 전체 합산 메모리 & CPU%**를 정확히 측정합니다.
-  - `⌘H`로 숨긴 앱뿐 아니라 **창을 닫아두고(`⌘W`) Dock에만 켜져 메모리만 먹는 유령 앱**을 안전하게 탐지·종료하며(열린 창이 있는 작업 앱은 절대 종료 X), 상단에 **실시간 RAM 압력·압축 메모리·가동일 진단 카드**를 표시합니다.
-- **바탕화면 파일 형식별 스마트 자동 폴더링**: 10시 방향(`바탕화면`)으로 당기면 흩어진 파일들을 확장자·이름에 따라 `~/Desktop/홱 정리함/` 아래 **`스크린샷` · `이미지` · `문서` · `영상·오디오` · `압축·설치` · `기타`** 폴더로 자동 분류합니다. (기존 폴더·앱은 절대 안 건드리며 원클릭 원위치 시 빈 폴더까지 깔끔히 복구!)
-- **중앙 햇님이 허브 + 10시 · 2시 · 6시 360° Y자 시계 다이얼**: 메뉴바 아이콘 바로 아래에 햇님이가 정중앙으로 뜨고, 사방 어디든 쫀득하게 휘어지며 늘어납니다.
+- **🔄 숨은 자동 실행(`LaunchAgents`) 스위치 관리**: `무거운 앱 → 자동 실행` 탭에서 맥북을 켤 때 몰래 실행되는 백그라운드 업데이터·헬퍼를 한눈에 보고 스위치 하나로 끄고 켤 수 있습니다. *(파일을 삭제하지 않고 `.hwaek_disabled`로 이름만 바꿔 100% 원복 가능 · Apple 시스템 및 AlDente 자동 보호!)*
+- **🤖 AI 앱 캐시 & 이미 지운 앱 ‘고아 찌꺼기’ 정리**: `6시 한방 청소`에 **Claude · Antigravity · ChatGPT · Muse · Linear · Raycast**의 재생성 가능한 웹/코드/GPU 캐시와, 이미 삭제한 앱의 `Saved State / HTTPStorages / WebKit` 찌꺼기(휴지통 이동 · 원클릭 Undo)를 추가했습니다.
+- **📱 숨은 대용량 미리보기**: `큰 파일` 탭에서 옛날 **아이폰·아이패드 로컬 백업** 및 **메시지 대용량 첨부파일**을 자동 삭제 없이 안전하게 찾아 미리 보고 결정할 수 있습니다.
+- **⚡ 진짜 느림 해결 엔진 + 바탕화면 형식별 자동 폴더링**: 전체 프로세스 트리(Helper/Renderer 포함) RAM·CPU 합산, 창 없는 유령 앱 자동 정리, 실시간 RAM 압력 카드, `홱 정리함` 6종 형식별 자동 분류까지 18/18 자동 안전 검증 통과!
 
 ---
 
@@ -123,7 +122,7 @@
 ## 🚀 10초 설치 가이드
 
 ### 방법 1: `.dmg` 파일로 바로 설치 (추천)
-1. **[Releases](https://github.com/sunnyim228/hwa-ek/releases/latest)**에서 `hwa-EK-1.2.0.dmg`를 내려받습니다.
+1. **[Releases](https://github.com/sunnyim228/hwa-ek/releases/latest)**에서 `hwa-EK-1.3.0.dmg`를 내려받습니다.
 2. **`HWAEK.app`** 을 **`Applications(응용 프로그램)`** 폴더로 드래그합니다.
 3. Spotlight(`⌘ + Space` → `HWAEK`)로 실행하면 상단 메뉴바에 **늘어나는 햇님이 아이콘**이 나타납니다.
 
@@ -140,7 +139,7 @@ cd hwa-ek
 open build/HWAEK.app
 ```
 
-### 15개 자동 안전 검증 테스트 실행
+### 18개 자동 안전 검증 테스트 실행
 ```bash
 swiftc -parse-as-library -target arm64-apple-macosx14.0 \
   -framework AppKit -framework CoreServices -framework IOKit \

@@ -23,38 +23,21 @@ struct HeavyAppsView: View {
         Array(vm.items(for: CleanupCategory.apps).prefix(5))
     }
 
+    private var enabledAgentsCount: Int {
+        vm.startupAgents.filter { $0.isEnabled }.count
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 4) {
-                Button {
-                    withAnimation(.spring(response: 0.24, dampingFraction: 0.82)) {
-                        vm.showUnusedAppsSegment = false
-                    }
-                } label: {
-                    Text(l.t("지금 켜진 앱", "Running Now"))
-                        .font(.system(size: 10.5, weight: !vm.showUnusedAppsSegment ? .bold : .medium, design: .rounded))
-                        .foregroundStyle(!vm.showUnusedAppsSegment ? ClayColors.textPrimary : ClayColors.textSecondary)
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 4)
-                        .background(Capsule().fill(!vm.showUnusedAppsSegment ? ClayColors.clayCard : Color.clear))
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-
-                Button {
-                    withAnimation(.spring(response: 0.24, dampingFraction: 0.82)) {
-                        vm.showUnusedAppsSegment = true
-                    }
-                } label: {
-                    Text(l.t("오래 안 쓴 앱", "Unused 30d+"))
-                        .font(.system(size: 10.5, weight: vm.showUnusedAppsSegment ? .bold : .medium, design: .rounded))
-                        .foregroundStyle(vm.showUnusedAppsSegment ? ClayColors.textPrimary : ClayColors.textSecondary)
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 4)
-                        .background(Capsule().fill(vm.showUnusedAppsSegment ? ClayColors.clayCard : Color.clear))
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
+                segmentPill(index: 0, title: l.t("켜진 앱", "Running"))
+                segmentPill(
+                    index: 1,
+                    title: enabledAgentsCount > 0
+                        ? l.t("자동 실행 \(enabledAgentsCount)", "Startup \(enabledAgentsCount)")
+                        : l.t("자동 실행", "Startup")
+                )
+                segmentPill(index: 2, title: l.t("안 쓴 앱", "Unused"))
 
                 Spacer()
 
@@ -69,7 +52,7 @@ struct HeavyAppsView: View {
                 .help(l.t("새로고침", "Refresh"))
             }
 
-            if !vm.showUnusedAppsSegment {
+            if vm.appsSubSegment == 0 {
                 // Live System RAM Pressure & Compressed Memory Diagnostic Card
                 SystemMemoryBanner(vm: vm, ghostApps: ghostApps)
 
@@ -177,6 +160,81 @@ struct HeavyAppsView: View {
                     }
                     .frame(maxHeight: 220)
                 }
+            } else if vm.appsSubSegment == 1 {
+                // Safe Reversible User LaunchAgents Manager!
+                if vm.startupAgents.isEmpty {
+                    Text(l.t("백그라운드 자동 실행 항목이 없어요", "No user background startup agents found"))
+                        .font(.system(size: 11, weight: .medium, design: .rounded))
+                        .foregroundStyle(ClayColors.textSecondary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 18)
+                } else {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(l.t("맥북 켤 때 몰래 켜지는 항목 · 꺼도 언제든 다시 켤 수 있어요", "Runs quietly at login · 100% reversible toggle"))
+                            .font(.system(size: 9.5, weight: .medium, design: .rounded))
+                            .foregroundStyle(ClayColors.textSecondary)
+                            .padding(.horizontal, 2)
+
+                        ScrollView(.vertical, showsIndicators: false) {
+                            VStack(spacing: 6) {
+                                ForEach(vm.startupAgents) { agent in
+                                    HStack(spacing: 9) {
+                                        ZStack {
+                                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                                .fill((agent.isEnabled ? ClayColors.bubblegumPink : ClayColors.textSecondary).opacity(0.14))
+                                                .frame(width: 26, height: 26)
+                                            Image(systemName: agent.isProtected ? "lock.shield.fill" : (agent.isEnabled ? "bolt.circle.fill" : "pause.circle.fill"))
+                                                .font(.system(size: 12, weight: .bold))
+                                                .foregroundStyle(agent.isProtected ? ClayColors.mintGlass : (agent.isEnabled ? ClayColors.bubblegumPink : ClayColors.textSecondary))
+                                        }
+
+                                        VStack(alignment: .leading, spacing: 1.5) {
+                                            Text(agent.title(for: l))
+                                                .font(.system(size: 11.5, weight: .bold, design: .rounded))
+                                                .foregroundStyle(agent.isEnabled ? ClayColors.textPrimary : ClayColors.textSecondary)
+                                                .lineLimit(1)
+                                            Text(agent.description(for: l))
+                                                .font(.system(size: 9.5, weight: .medium, design: .rounded))
+                                                .foregroundStyle(ClayColors.textSecondary)
+                                                .lineLimit(1)
+                                        }
+
+                                        Spacer(minLength: 4)
+
+                                        if agent.isProtected {
+                                            Text(l.t("보호됨", "Safe"))
+                                                .font(.system(size: 9.5, weight: .bold, design: .rounded))
+                                                .foregroundStyle(ClayColors.mintGlass)
+                                                .padding(.horizontal, 8)
+                                                .padding(.vertical, 4)
+                                                .background(Capsule().fill(ClayColors.mintGlass.opacity(0.14)))
+                                        } else {
+                                            Toggle("", isOn: Binding(
+                                                get: { agent.isEnabled },
+                                                set: { _ in vm.toggleStartupAgent(agent) }
+                                            ))
+                                            .labelsHidden()
+                                            .toggleStyle(.switch)
+                                            .controlSize(.mini)
+                                            .tint(ClayColors.bubblegumPink)
+                                            .disabled(vm.isBusy)
+                                            .help(agent.isEnabled
+                                                ? l.t("자동 실행 일시 중지 (파일 삭제 안 함)", "Pause startup agent (reversible)")
+                                                : l.t("자동 실행 다시 켜기", "Re-enable startup agent"))
+                                        }
+                                    }
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 7.5)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 13, style: .continuous)
+                                            .fill(ClayColors.clayCard.opacity(agent.isEnabled ? 1.0 : 0.65))
+                                    )
+                                }
+                            }
+                        }
+                        .frame(maxHeight: 224)
+                    }
+                }
             } else {
                 if topUnused.isEmpty {
                     Text(l.t("30일 이상 안 쓴 앱이 없어요", "No apps unused for 30+ days"))
@@ -247,6 +305,25 @@ struct HeavyAppsView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
+    }
+
+    @ViewBuilder
+    private func segmentPill(index: Int, title: String) -> some View {
+        let active = (vm.appsSubSegment == index)
+        Button {
+            withAnimation(.spring(response: 0.24, dampingFraction: 0.82)) {
+                vm.appsSubSegment = index
+            }
+        } label: {
+            Text(title)
+                .font(.system(size: 10.5, weight: active ? .bold : .medium, design: .rounded))
+                .foregroundStyle(active ? ClayColors.textPrimary : ClayColors.textSecondary)
+                .padding(.horizontal, 8.5)
+                .padding(.vertical, 4)
+                .background(Capsule().fill(active ? ClayColors.clayCard : Color.clear))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
     }
 }
 

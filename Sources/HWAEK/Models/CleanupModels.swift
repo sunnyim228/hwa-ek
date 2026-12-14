@@ -142,6 +142,7 @@ enum SafeJunkKind: String {
     case duplicateCopy = "중복 다운로드 사본"
     case oldArchive = "오래된 압축 파일"
     case oldScreenshot = "7일 지난 스크린샷"
+    case orphanedLeftover = "지운 앱 고아 찌꺼기"
     case trash = "휴지통 비우기"
 
     func title(for lang: AppLanguage) -> String {
@@ -157,6 +158,7 @@ enum SafeJunkKind: String {
         case .duplicateCopy: return lang.t("중복 다운로드 사본", "Duplicate Copies")
         case .oldArchive: return lang.t("오래된 압축 파일", "Old Archives (30d+)")
         case .oldScreenshot: return lang.t("7일 지난 스크린샷", "Old Screenshots (7d+)")
+        case .orphanedLeftover: return lang.t("지운 앱 고아 찌꺼기", "Orphaned Leftovers")
         case .trash: return lang.t("휴지통 영구 비우기", "Empty Trash")
         }
     }
@@ -341,6 +343,26 @@ struct SystemMemoryStats: Equatable {
             )
         }
         return nil
+    }
+}
+
+struct StartupAgentInfo: Identifiable, Hashable {
+    let id: String // LaunchAgent label or filename stem
+    let label: String
+    let displayName: String
+    let displayNameEn: String
+    let subtitle: String
+    let subtitleEn: String
+    let plistURL: URL
+    let isEnabled: Bool
+    let isProtected: Bool
+
+    func title(for lang: AppLanguage) -> String {
+        lang == .en ? displayNameEn : displayName
+    }
+
+    func description(for lang: AppLanguage) -> String {
+        lang == .en ? subtitleEn : subtitle
     }
 }
 
